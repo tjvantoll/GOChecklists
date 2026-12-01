@@ -4758,8 +4758,8 @@ const pokemon: Pokemon[] = [
   {
     name: "Pyukumuku",
     id: 771,
-    available: false,
-    shinyAvailable: false,
+    available: true,
+    shinyAvailable: true,
   },
   {
     name: "Type: Null",
@@ -6020,7 +6020,7 @@ const pokemon: Pokemon[] = [
     name: "Dipplin",
     id: 1011,
     available: true,
-    shinyAvailable: false,
+    shinyAvailable: true,
   },
   {
     name: "Poltchageist",
