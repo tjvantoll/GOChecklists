@@ -1,13 +1,95 @@
-import { useNavigate } from "@tanstack/react-router";
-import { ChevronLeft, Settings } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Check, ChevronDown, ChevronLeft, Settings } from "lucide-react";
+import DexModes from "../services/DexModes";
 import styles from "./Header.module.css";
 
 interface HeaderProps {
-  title?: string;
+  pageMode?: string;
   settingsClick?: () => void;
 }
 
-export default function Header({ title, settingsClick }: HeaderProps) {
+const checklistLinks = [
+  { mode: DexModes.DEX, to: "/dex" },
+  { mode: DexModes.SHINY, to: "/shiny" },
+  { mode: DexModes.LUCKY, to: "/lucky" },
+  { mode: DexModes.UNOWN, to: "/unown" },
+  { mode: DexModes.SHADOW, to: "/shadow" },
+] as const;
+
+function ChecklistSwitcher({ pageMode }: { pageMode: string }) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+
+    function handleOutsideClick(event: PointerEvent) {
+      if (!containerRef.current?.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    }
+
+    document.addEventListener("pointerdown", handleOutsideClick);
+    return () => document.removeEventListener("pointerdown", handleOutsideClick);
+  }, [open]);
+
+  return (
+    <div
+      className={styles.switcher}
+      ref={containerRef}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && open) {
+          event.preventDefault();
+          setOpen(false);
+          triggerRef.current?.focus();
+        }
+      }}
+    >
+      <h1 className={styles.title}>
+        <button
+          type="button"
+          className={styles.titleButton}
+          ref={triggerRef}
+          aria-expanded={open}
+          aria-controls={menuId}
+          title="Switch checklist"
+          onClick={(event) => {
+            event.currentTarget.focus({ preventScroll: true });
+            setOpen((previous) => !previous);
+          }}
+        >
+          {DexModes.getPageTitle(pageMode)}
+          <ChevronDown size={19} className={styles.titleChevron} aria-hidden="true" />
+        </button>
+      </h1>
+      <nav id={menuId} className={styles.switcherMenu} aria-label="Switch checklist" hidden={!open}>
+        {checklistLinks.map(({ mode, to }) => (
+          <Link
+            key={mode}
+            to={to}
+            aria-current={mode === pageMode ? "page" : undefined}
+            className={styles.switcherLink}
+            onClick={() => {
+              setOpen(false);
+              if (mode === pageMode) triggerRef.current?.focus();
+            }}
+          >
+            {DexModes.getPageTitle(mode)}
+            {mode === pageMode && <Check size={18} aria-hidden="true" />}
+          </Link>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+export default function Header({ pageMode, settingsClick }: HeaderProps) {
   const navigate = useNavigate();
   const branding = (
     <>
@@ -27,12 +109,12 @@ export default function Header({ title, settingsClick }: HeaderProps) {
               type="button"
               className={`${styles.brand} ${styles.home}`}
               onClick={() => void navigate({ to: "/" })}
-              aria-label="Home"
+              aria-label="GOChecklists home"
             >
               <ChevronLeft className={styles.backIcon} size={21} aria-hidden="true" />
               {branding}
             </button>
-            <h1 className={styles.title}>{title}</h1>
+            {pageMode && <ChecklistSwitcher key={pageMode} pageMode={pageMode} />}
             <button
               type="button"
               className={styles.settings}

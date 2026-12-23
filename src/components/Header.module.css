@@ -81,6 +81,80 @@
   line-height: 1.2;
 }
 
+.switcher {
+  position: relative;
+}
+
+.titleButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding-inline: 5px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+}
+
+.titleButton:hover,
+.titleButton[aria-expanded="true"] {
+  color: var(--site-blue);
+}
+
+.titleChevron {
+  flex-shrink: 0;
+  color: var(--site-muted);
+  transition: transform 150ms ease;
+}
+
+.titleButton[aria-expanded="true"] .titleChevron {
+  transform: rotate(180deg);
+}
+
+.switcherMenu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  z-index: 3;
+  transform: translateX(-50%);
+  width: 212px;
+  max-width: calc(100vw - 32px - var(--site-safe-left) - var(--site-safe-right));
+  padding: 6px;
+  border: 1px solid var(--site-line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 10px 28px #172c4b26;
+}
+
+.switcherLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  color: var(--site-ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.switcherLink:hover {
+  background: #f3f6fc;
+}
+
+.switcherLink[aria-current="page"] {
+  background: #eaf0fe;
+  color: var(--site-blue);
+}
+
+.switcherLink:focus-visible {
+  outline: 3px solid #4679ec;
+  outline-offset: -3px;
+}
+
 .settings {
   justify-self: end;
   display: inline-flex;
@@ -147,7 +221,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .container button {
+  .container button,
+  .titleChevron {
     transition: none;
   }
 }

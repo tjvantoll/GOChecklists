@@ -154,7 +154,7 @@ export default function Dex({ pageMode }: DexProps) {
       <div>
         <div className={styles.fixedContainer}>
           <Header
-            title={DexModes.getPageTitle(pageMode)}
+            pageMode={pageMode}
             settingsClick={toggleSettings}
           />
           <div className={styles.progressSection}>
