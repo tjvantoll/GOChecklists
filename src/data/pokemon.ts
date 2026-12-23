@@ -5157,19 +5157,19 @@ const pokemon: Pokemon[] = [
     name: "Rolycoly",
     id: 837,
     available: true,
-    shinyAvailable: false,
+    shinyAvailable: true,
   },
   {
     name: "Carkol",
     id: 838,
     available: true,
-    shinyAvailable: false,
+    shinyAvailable: true,
   },
   {
     name: "Coalossal",
     id: 839,
     available: true,
-    shinyAvailable: false,
+    shinyAvailable: true,
   },
   {
     name: "Applin",
