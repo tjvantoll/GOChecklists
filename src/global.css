@@ -12,7 +12,14 @@
   --site-muted: #54667d;
   --site-blue: #275bd5;
   --site-line: #e0e7f0;
-  --site-header-height: 72px;
+  --site-safe-top: env(safe-area-inset-top, 0px);
+  --site-safe-right: env(safe-area-inset-right, 0px);
+  --site-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --site-safe-left: env(safe-area-inset-left, 0px);
+  --site-gutter: 32px;
+  --site-gutter-left: max(var(--site-gutter), var(--site-safe-left));
+  --site-gutter-right: max(var(--site-gutter), var(--site-safe-right));
+  --site-header-height: calc(72px + var(--site-safe-top));
   --site-progress-height: 46px;
 }
 
@@ -26,7 +33,7 @@ html, body {
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
   font-size: 16px;
-  background-color: #f5f5f5;
+  background-color: #f8faff;
 }
 
 body {
@@ -52,11 +59,23 @@ a {
 
 @media (max-width: 768px) {
   :root {
-    --site-header-height: 64px;
+    --site-header-height: calc(64px + var(--site-safe-top));
   }
 
   button, a {
     min-height: 44px;
     min-width: 44px;
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --site-gutter: 22px;
+  }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --site-gutter: 16px;
   }
 }

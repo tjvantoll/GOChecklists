@@ -1,0 +1,58 @@
+.status {
+  position: fixed;
+  z-index: 10;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.visible {
+  padding: 10px 12px 10px 16px;
+  border: 1px solid var(--site-line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--site-ink);
+  box-shadow: 0 6px 24px #172c4b24;
+}
+
+:global(body):has(.visible) {
+  padding-bottom: calc(90px + var(--site-safe-bottom));
+}
+
+.message {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.message svg {
+  flex-shrink: 0;
+  color: var(--site-blue);
+}
+
+.status button {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 10px;
+  color: white;
+  background: var(--site-blue);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.status button:focus-visible {
+  outline: 3px solid #4679ec;
+  outline-offset: 3px;
+}

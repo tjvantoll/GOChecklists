@@ -5,7 +5,7 @@
   max-width: 1220px;
   min-height: var(--site-progress-height);
   margin-inline: auto;
-  padding: 10px 32px;
+  padding: 10px var(--site-gutter-right) 10px var(--site-gutter-left);
   background: white;
 }
 
@@ -48,15 +48,8 @@
   font-weight: 750;
 }
 
-@media (max-width: 760px) {
-  .container {
-    padding-inline: 22px;
-  }
-}
-
 @media (max-width: 480px) {
   .container {
-    padding-inline: 16px;
     gap: 12px;
   }
 }

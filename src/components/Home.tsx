@@ -154,7 +154,7 @@ export default function Home() {
   const [progress, setProgress] = useState<Record<string, ChecklistProgress>>({});
 
   useEffect(() => {
-    document.title = "GOChecklists: Up-to-date checklists for Pokémon GO";
+    document.title = "GOChecklists: Free checklists for Pokémon GO";
 
     const service = new PokemonService();
     const savedProgress: Record<string, ChecklistProgress> = {};

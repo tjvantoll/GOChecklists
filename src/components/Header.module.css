@@ -1,5 +1,6 @@
 .container {
   height: var(--site-header-height);
+  padding-top: var(--site-safe-top);
   background: #fff;
   border-bottom: 1px solid var(--site-line);
   color: var(--site-ink);
@@ -11,7 +12,7 @@
   max-width: 1220px;
   height: 100%;
   margin-inline: auto;
-  padding-inline: 32px;
+  padding-inline: var(--site-gutter-left) var(--site-gutter-right);
 }
 
 .checklistInner {
@@ -99,10 +100,6 @@
 }
 
 @media (max-width: 760px) {
-  .inner {
-    padding-inline: 22px;
-  }
-
   .title {
     font-size: 1.25rem;
   }
@@ -133,10 +130,6 @@
 }
 
 @media (max-width: 480px) {
-  .inner {
-    padding-inline: 16px;
-  }
-
   .brand {
     font-size: 1.18rem;
     gap: 8px;

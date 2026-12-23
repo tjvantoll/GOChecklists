@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DexRouteImport } from './routes/dex'
 import { Route as LuckyRouteImport } from './routes/lucky'
+import { Route as PwaShellRouteImport } from './routes/pwa-shell'
 import { Route as ShadowRouteImport } from './routes/shadow'
 import { Route as ShinyRouteImport } from './routes/shiny'
 import { Route as UnownRouteImport } from './routes/unown'
@@ -29,6 +30,11 @@ const DexRoute = DexRouteImport.update({
 const LuckyRoute = LuckyRouteImport.update({
   id: '/lucky',
   path: '/lucky',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PwaShellRoute = PwaShellRouteImport.update({
+  id: '/pwa-shell',
+  path: '/pwa-shell',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShadowRoute = ShadowRouteImport.update({
@@ -51,6 +57,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dex': typeof DexRoute
   '/lucky': typeof LuckyRoute
+  '/pwa-shell': typeof PwaShellRoute
   '/shadow': typeof ShadowRoute
   '/shiny': typeof ShinyRoute
   '/unown': typeof UnownRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/dex': typeof DexRoute
   '/lucky': typeof LuckyRoute
+  '/pwa-shell': typeof PwaShellRoute
   '/shadow': typeof ShadowRoute
   '/shiny': typeof ShinyRoute
   '/unown': typeof UnownRoute
@@ -68,22 +76,33 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/dex': typeof DexRoute
   '/lucky': typeof LuckyRoute
+  '/pwa-shell': typeof PwaShellRoute
   '/shadow': typeof ShadowRoute
   '/shiny': typeof ShinyRoute
   '/unown': typeof UnownRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/dex' | '/lucky' | '/shadow' | '/shiny' | '/unown'
+  fullPaths:
+    '/' | '/dex' | '/lucky' | '/pwa-shell' | '/shadow' | '/shiny' | '/unown'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/dex' | '/lucky' | '/shadow' | '/shiny' | '/unown'
-  id: '__root__' | '/' | '/dex' | '/lucky' | '/shadow' | '/shiny' | '/unown'
+  to: '/' | '/dex' | '/lucky' | '/pwa-shell' | '/shadow' | '/shiny' | '/unown'
+  id:
+    | '__root__'
+    | '/'
+    | '/dex'
+    | '/lucky'
+    | '/pwa-shell'
+    | '/shadow'
+    | '/shiny'
+    | '/unown'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DexRoute: typeof DexRoute
   LuckyRoute: typeof LuckyRoute
+  PwaShellRoute: typeof PwaShellRoute
   ShadowRoute: typeof ShadowRoute
   ShinyRoute: typeof ShinyRoute
   UnownRoute: typeof UnownRoute
@@ -110,6 +129,13 @@ declare module '@tanstack/react-router' {
       path: '/lucky'
       fullPath: '/lucky'
       preLoaderRoute: typeof LuckyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pwa-shell': {
+      id: '/pwa-shell'
+      path: '/pwa-shell'
+      fullPath: '/pwa-shell'
+      preLoaderRoute: typeof PwaShellRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/shadow': {
@@ -140,6 +166,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DexRoute: DexRoute,
   LuckyRoute: LuckyRoute,
+  PwaShellRoute: PwaShellRoute,
   ShadowRoute: ShadowRoute,
   ShinyRoute: ShinyRoute,
   UnownRoute: UnownRoute,

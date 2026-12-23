@@ -1,8 +1,10 @@
 .dialog {
-  width: min(580px, calc(100% - 32px));
+  --dialog-gap: 32px;
+  inset: var(--site-safe-top) var(--site-safe-right) var(--site-safe-bottom) var(--site-safe-left);
+  width: min(580px, calc(100vw - var(--dialog-gap) - var(--site-safe-left) - var(--site-safe-right)));
   max-width: none;
-  max-height: calc(100vh - 32px);
-  max-height: calc(100dvh - 32px);
+  max-height: calc(100vh - var(--dialog-gap) - var(--site-safe-top) - var(--site-safe-bottom));
+  max-height: calc(100dvh - var(--dialog-gap) - var(--site-safe-top) - var(--site-safe-bottom));
   margin: auto;
   padding: 0;
   overflow-y: auto;
@@ -289,9 +291,7 @@
 
 @media (max-width: 480px) {
   .dialog {
-    width: calc(100% - 24px);
-    max-height: calc(100vh - 24px);
-    max-height: calc(100dvh - 24px);
+    --dialog-gap: 24px;
     border-radius: 18px;
   }
 

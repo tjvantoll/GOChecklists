@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [
     netlify(),
     tanstackStart({
-      spa: { enabled: true },
+      spa: { enabled: true, maskPath: "/pwa-shell" },
     }),
     viteReact(),
   ],
