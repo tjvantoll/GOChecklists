@@ -1,69 +1,160 @@
 .container {
-  display: flex;
-  align-items: center;
-  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-  margin: 0;
-  padding: 0;
-  height: 60px;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  height: var(--site-header-height);
+  background: #fff;
+  border-bottom: 1px solid var(--site-line);
+  color: var(--site-ink);
 }
 
-.container span {
-  display: inline-block;
-  margin: 0;
+.inner {
+  display: flex;
+  align-items: center;
+  max-width: 1220px;
+  height: 100%;
+  margin-inline: auto;
+  padding-inline: 32px;
+}
+
+.checklistInner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 12px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+
+.brand img {
+  border-radius: 10px;
+  box-shadow: 0 2px 5px #1c3b801a;
+}
+
+.brandAccent {
+  color: var(--site-blue);
 }
 
 .container button {
-  text-indent: -9999px;
-  white-space: nowrap;
-  border: none;
-  background-color: transparent;
-  background-repeat: no-repeat;
-  background-size: 24px;
-  background-position: center;
-  height: 48px;
-  width: 48px;
+  min-height: 44px;
+  min-width: 44px;
   border-radius: 12px;
-  margin: 0 8px;
-  outline: none;
-  filter: brightness(0) invert(1);
   cursor: pointer;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  transition: background 150ms ease, color 150ms ease;
 }
 
-.container button:hover,
-.container button:focus {
-  background-color: rgba(255, 255, 255, 0.1);
-}
-
-.container button:active {
-  transform: scale(0.95);
+.container button:focus-visible {
+  outline: 3px solid #4679ec;
+  outline-offset: 3px;
 }
 
 .home {
-  background-image: url(/images/home.svg);
+  justify-self: start;
+  padding: 4px 6px 4px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
 }
 
-.settings {
-  background-image: url(/images/settings.svg);
+.home:hover,
+.settings:hover {
+  color: var(--site-blue);
+}
+
+.backIcon {
+  display: none;
+  flex-shrink: 0;
+  color: var(--site-muted);
 }
 
 .title {
-  flex-grow: 1;
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: white;
+  margin: 0;
   text-align: center;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  font-size: 1.45rem;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
 }
 
-.filler {
-  width: 48px;
-  margin: 0 8px;
+.settings {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-inline: 13px;
+  background: #f3f6fc;
+  border: 1px solid var(--site-line);
+  color: var(--site-ink);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.settings:hover {
+  background: #eaf0fe;
+}
+
+@media (max-width: 760px) {
+  .inner {
+    padding-inline: 22px;
+  }
+
+  .title {
+    font-size: 1.25rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .checklistInner {
+    gap: 8px;
+  }
+
+  .checklistInner .brandText,
+  .settings span {
+    display: none;
+  }
+
+  .backIcon {
+    display: block;
+  }
+
+  .home {
+    gap: 3px;
+    padding-right: 4px;
+  }
+
+  .settings {
+    padding-inline: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .inner {
+    padding-inline: 16px;
+  }
+
+  .brand {
+    font-size: 1.18rem;
+    gap: 8px;
+  }
+
+  .brand img {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+
+  .home {
+    gap: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .container button {
+    transition: none;
+  }
 }

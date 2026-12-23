@@ -4,11 +4,11 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@tanstack/react-router": "1.161.4",
-    "@tanstack/react-start": "1.161.4",
-    "lucide-react": "0.575.0",
-    "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "@tanstack/react-router": "1.171.0",
+    "@tanstack/react-start": "1.170.1",
+    "lucide-react": "1.95.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "scripts": {
     "dev": "vite",
@@ -17,18 +17,17 @@
     "test": "vitest"
   },
   "devDependencies": {
-    "@netlify/vite-plugin-tanstack-start": "1.2.12",
-    "@testing-library/jest-dom": "^6.9.1",
-    "@testing-library/react": "^16.3.2",
+    "@netlify/vite-plugin-tanstack-start": "1.4.0",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
     "@types/jest": "^30.0.0",
-    "@types/react": "19.2.14",
-    "@types/react-dom": "19.2.3",
-    "@vitejs/plugin-react": "5.1.4",
-    "jsdom": "^28.1.0",
-    "typescript": "5.9.3",
-    "vite": "7.3.1",
-    "vite-tsconfig-paths": "^6.1.1",
-    "vitest": "^4.0.18"
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "jsdom": "^31.3.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.5",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "spdx-license-ids": "3.0.22"

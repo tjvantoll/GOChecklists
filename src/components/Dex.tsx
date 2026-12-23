@@ -151,7 +151,7 @@ export default function Dex({ pageMode }: DexProps) {
 
   return (
     <React.Fragment>
-      <div style={{ opacity: showSettings ? 0.2 : 1 }}>
+      <div>
         <div className={styles.fixedContainer}>
           <Header
             title={DexModes.getPageTitle(pageMode)}

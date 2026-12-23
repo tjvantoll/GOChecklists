@@ -10,7 +10,7 @@ export default class DexModes {
   static getPageTitle(mode: string): string {
     switch (mode) {
       case DexModes.DEX:
-        return "Dex";
+        return "Pokédex";
       case DexModes.SHINY:
         return "ShinyDex";
       case DexModes.LUCKY:

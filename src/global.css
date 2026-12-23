@@ -7,6 +7,15 @@
   box-sizing: border-box;
 }
 
+:root {
+  --site-ink: #172c4b;
+  --site-muted: #54667d;
+  --site-blue: #275bd5;
+  --site-line: #e0e7f0;
+  --site-header-height: 72px;
+  --site-progress-height: 46px;
+}
+
 html, body {
   margin: 0;
   padding: 0;
@@ -42,6 +51,10 @@ a {
 }
 
 @media (max-width: 768px) {
+  :root {
+    --site-header-height: 64px;
+  }
+
   button, a {
     min-height: 44px;
     min-width: 44px;

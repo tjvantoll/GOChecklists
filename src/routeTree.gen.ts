@@ -9,31 +9,16 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as UnownRouteImport } from './routes/unown'
-import { Route as ShinyRouteImport } from './routes/shiny'
-import { Route as ShadowRouteImport } from './routes/shadow'
-import { Route as LuckyRouteImport } from './routes/lucky'
-import { Route as DexRouteImport } from './routes/dex'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DexRouteImport } from './routes/dex'
+import { Route as LuckyRouteImport } from './routes/lucky'
+import { Route as ShadowRouteImport } from './routes/shadow'
+import { Route as ShinyRouteImport } from './routes/shiny'
+import { Route as UnownRouteImport } from './routes/unown'
 
-const UnownRoute = UnownRouteImport.update({
-  id: '/unown',
-  path: '/unown',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ShinyRoute = ShinyRouteImport.update({
-  id: '/shiny',
-  path: '/shiny',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ShadowRoute = ShadowRouteImport.update({
-  id: '/shadow',
-  path: '/shadow',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LuckyRoute = LuckyRouteImport.update({
-  id: '/lucky',
-  path: '/lucky',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DexRoute = DexRouteImport.update({
@@ -41,9 +26,24 @@ const DexRoute = DexRouteImport.update({
   path: '/dex',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const LuckyRoute = LuckyRouteImport.update({
+  id: '/lucky',
+  path: '/lucky',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShadowRoute = ShadowRouteImport.update({
+  id: '/shadow',
+  path: '/shadow',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShinyRoute = ShinyRouteImport.update({
+  id: '/shiny',
+  path: '/shiny',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UnownRoute = UnownRouteImport.update({
+  id: '/unown',
+  path: '/unown',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -91,32 +91,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/unown': {
-      id: '/unown'
-      path: '/unown'
-      fullPath: '/unown'
-      preLoaderRoute: typeof UnownRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/shiny': {
-      id: '/shiny'
-      path: '/shiny'
-      fullPath: '/shiny'
-      preLoaderRoute: typeof ShinyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/shadow': {
-      id: '/shadow'
-      path: '/shadow'
-      fullPath: '/shadow'
-      preLoaderRoute: typeof ShadowRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/lucky': {
-      id: '/lucky'
-      path: '/lucky'
-      fullPath: '/lucky'
-      preLoaderRoute: typeof LuckyRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dex': {
@@ -126,11 +105,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/lucky': {
+      id: '/lucky'
+      path: '/lucky'
+      fullPath: '/lucky'
+      preLoaderRoute: typeof LuckyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shadow': {
+      id: '/shadow'
+      path: '/shadow'
+      fullPath: '/shadow'
+      preLoaderRoute: typeof ShadowRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shiny': {
+      id: '/shiny'
+      path: '/shiny'
+      fullPath: '/shiny'
+      preLoaderRoute: typeof ShinyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/unown': {
+      id: '/unown'
+      path: '/unown'
+      fullPath: '/unown'
+      preLoaderRoute: typeof UnownRouteImport
       parentRoute: typeof rootRouteImport
     }
   }

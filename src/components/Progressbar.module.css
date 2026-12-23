@@ -1,25 +1,62 @@
 .container {
   display: flex;
-  padding: 0.75em;
+  align-items: center;
+  gap: 16px;
+  max-width: 1220px;
+  min-height: var(--site-progress-height);
+  margin-inline: auto;
+  padding: 10px 32px;
   background: white;
 }
 
 .progressbar {
-  border: 1px solid gray;
-  border-radius: 5px;
-  width: 100%;
-  background: white;
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 9px;
+  border: 0;
+  border-radius: 100px;
+  overflow: hidden;
+  background: #e8edf5;
+  color: var(--site-blue);
 }
 
-.progressbarContents {
-  height: 25px;
+.progressbar::-webkit-progress-bar {
+  background: #e8edf5;
+  border-radius: 100px;
+}
+
+.progressbar::-webkit-progress-value {
+  border-radius: 100px;
+  background: currentColor;
+}
+
+.progressbar::-moz-progress-bar {
+  border-radius: 100px;
+  background: currentColor;
 }
 
 .container > span {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-width: 5.5em;
-  text-align: center;
-  font-size: 0.8em;
+  flex-shrink: 0;
+  color: var(--site-muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.container strong {
+  color: var(--site-blue);
+  font-weight: 750;
+}
+
+@media (max-width: 760px) {
+  .container {
+    padding-inline: 22px;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding-inline: 16px;
+    gap: 12px;
+  }
 }
