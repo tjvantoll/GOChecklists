@@ -91,7 +91,9 @@ export default function Dex({ pageMode }: DexProps) {
     return (
       <div
         key={(mon as Pokemon).id ?? mon.name}
-        className={`${styles.card} ${mon.owned ? styles.selected : ""}`}
+        className={`${styles.card} ${mon.owned ? styles.selected : ""} ${
+          pageMode === DexModes.SHADOW ? styles.shadowCard : ""
+        }`}
         onClick={() => toggleOwned(mon)}
         onKeyDown={handleKeyDown}
         tabIndex={0}

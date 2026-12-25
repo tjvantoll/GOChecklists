@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { AnchorHTMLAttributes } from "react";
 
 import Dex from "./Dex";
+import styles from "./Dex.module.css";
 
 import DexModes from "../services/DexModes";
 
@@ -19,6 +20,18 @@ test("Test out default rendering", async () => {
   const { findByText } = render(<Dex pageMode={DexModes.DEX} />);
   const text = await findByText(/Bulbasaur/i);
   expect(text).toBeTruthy();
+});
+
+test("Only ShadowDex cards apply the shadow aura to the regular sprites", () => {
+  const { rerender } = render(<Dex pageMode={DexModes.SHADOW} />);
+  const shadowCard = screen.getByRole("button", { name: /^(Uncheck|Check) Bulbasaur$/ });
+  expect(shadowCard).toHaveClass(styles.shadowCard);
+  expect(shadowCard.querySelector(`.${styles.sprite}`)).toHaveAttribute("src", "/images/sprites/1.png");
+
+  rerender(<Dex pageMode={DexModes.DEX} />);
+  const regularCard = screen.getByRole("button", { name: /^(Uncheck|Check) Bulbasaur$/ });
+  expect(regularCard).not.toHaveClass(styles.shadowCard);
+  expect(regularCard.querySelector(`.${styles.sprite}`)).toHaveAttribute("src", "/images/sprites/1.png");
 });
 
 test("Checklist title opens a dropdown with every checklist and the current page", () => {

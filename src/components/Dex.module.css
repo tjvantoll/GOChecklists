@@ -104,3 +104,30 @@
   margin: 0 auto;
   width: 6em;
 }
+
+.shadowCard::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0.25em;
+  width: 6.25em;
+  height: 4.85em;
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: 0.85;
+  background:
+    radial-gradient(ellipse 20% 36% at 22% 60%, #8125c5a6, #a855f76e 40%, transparent 100%),
+    radial-gradient(ellipse 21% 36% at 77% 54%, #8729cabd, #c084fc80 40%, transparent 100%),
+    radial-gradient(ellipse 14% 27% at 32% 34%, #ad5ce091, #c084fc55 40%, transparent 100%),
+    radial-gradient(ellipse 13% 25% at 64% 26%, #9e35e18c, #c084fc55 40%, transparent 100%),
+    radial-gradient(ellipse 46% 33% at 50% 67%, #6a16b694, #a855f766 45%, transparent 100%);
+}
+
+.shadowCard .sprite {
+  filter: drop-shadow(0 0 0.12em #ab4cf2) drop-shadow(0 0.15em 0.16em #8520c7);
+}
+
+.shadowCard span,
+.shadowCard .checkbox {
+  z-index: 1;
+}
