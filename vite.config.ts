@@ -3,8 +3,12 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 import { publicRoutes } from "./src/services/site.ts";
+import { getContentDates } from "./scripts/content-dates.ts";
 
 export default defineConfig({
+  define: {
+    __CONTENT_DATES__: JSON.stringify(getContentDates()),
+  },
   plugins: [
     netlify(),
     tanstackStart({

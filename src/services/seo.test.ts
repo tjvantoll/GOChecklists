@@ -40,3 +40,53 @@ test("Every page has a unique search title and matching social metadata", () => 
   });
   expect(new Set(titles).size).toBe(pages.length);
 });
+
+test("Page modification dates and the availability dataset's modification date are distinct", () => {
+  const dataModified = "2026-01-01T10:00:00-05:00";
+  const pageModified = "2026-01-02T10:00:00-05:00";
+  vi.stubGlobal("__CONTENT_DATES__", {
+    dataModified,
+    pages: {
+      "/": pageModified,
+      "/shiny": pageModified,
+      "/unown": pageModified,
+    },
+  });
+  try {
+    const home = JSON.parse(getHomeHead().scripts[0].children)["@graph"];
+    const homePage = home.find(
+      (entry: { "@type": string }) => entry["@type"] === "WebPage",
+    );
+    const shiny = JSON.parse(
+      getChecklistHead(DexModes.SHINY).scripts[0].children,
+    );
+    const unown = JSON.parse(
+      getChecklistHead(DexModes.UNOWN).scripts[0].children,
+    );
+    expect(homePage).toMatchObject({
+      dateModified: pageModified,
+      isBasedOn: { dateModified: dataModified },
+    });
+    expect(shiny).toMatchObject({
+      dateModified: pageModified,
+      isBasedOn: { dateModified: dataModified },
+    });
+    expect(unown.dateModified).toBe(pageModified);
+    expect(unown).not.toHaveProperty("isBasedOn");
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+test("Structured data omits unavailable modification dates", () => {
+  vi.stubGlobal("__CONTENT_DATES__", { pages: {} });
+  try {
+    const shiny = JSON.parse(
+      getChecklistHead(DexModes.SHINY).scripts[0].children,
+    );
+    expect(shiny).not.toHaveProperty("dateModified");
+    expect(shiny).not.toHaveProperty("isBasedOn");
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

@@ -1,6 +1,26 @@
 import DexModes from "./DexModes";
 import PokemonService from "./pokemon";
 import { siteUrl } from "./site";
+import type { ContentDates } from "./site";
+
+declare const __CONTENT_DATES__: ContentDates;
+
+function getContentDates(): ContentDates {
+  return typeof __CONTENT_DATES__ === "undefined"
+    ? { pages: {} }
+    : __CONTENT_DATES__;
+}
+
+function getDataSource(dateModified?: string) {
+  if (!dateModified) return undefined;
+  return {
+    "@type": "Dataset",
+    name: "GOChecklists Pokémon GO availability data",
+    description: "Pokémon species and their release, shiny, Shadow and trade eligibility used to generate GOChecklists.",
+    url: "https://github.com/tjvantoll/GOChecklists/blob/main/src/data/pokemon.ts",
+    dateModified,
+  };
+}
 
 const siteName = "GOChecklists";
 const homeTitle = "Pokémon GO Checklists & Collection Tracker | GOChecklists";
@@ -85,6 +105,7 @@ function getPageHead(
 
 export function getHomeHead() {
   const url = `${siteUrl}/`;
+  const dates = getContentDates();
   return getPageHead(url, homeTitle, homeDescription, {
     "@context": "https://schema.org",
     "@graph": [
@@ -108,6 +129,18 @@ export function getHomeHead() {
         offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
         featureList: Object.values(checklistMetadata).map(({ name }) => name),
       },
+      {
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: homeTitle,
+        description: homeDescription,
+        inLanguage: "en",
+        dateModified: dates.pages["/"],
+        isPartOf: { "@id": `${url}#website` },
+        mainEntity: { "@id": `${url}#app` },
+        isBasedOn: getDataSource(dates.dataModified),
+      },
     ],
   });
 }
@@ -118,6 +151,7 @@ export function getChecklistHead(mode: string) {
   const description = describe(mons.length);
   const url = `${siteUrl}/${mode}`;
   const title = `${name} | ${siteName}`;
+  const dates = getContentDates();
   return getPageHead(url, title, description, {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -126,7 +160,10 @@ export function getChecklistHead(mode: string) {
     name,
     description,
     inLanguage: "en",
+    dateModified: dates.pages[`/${mode}`],
     isPartOf: { "@id": `${siteUrl}/#website` },
+    isBasedOn:
+      mode === DexModes.UNOWN ? undefined : getDataSource(dates.dataModified),
     mainEntity: {
       "@type": "ItemList",
       name,
