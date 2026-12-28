@@ -1,8 +1,29 @@
 # GOChecklists
 
-GOChecklists is a React app that allows you to track your Pokédex completion in Pokémon GO.
+GOChecklists is a free, unofficial Pokémon GO checklist and collection tracker. Check off the Pokémon you've collected, track your progress, and see which Pokémon you're still missing. Your collection is saved in your browser, and no account is required.
+
+**[Use GOChecklists at gochecklists.app](https://gochecklists.app/)**
 
 ![GOChecklists app](screenshot.png)
+
+## Pokémon GO checklists
+
+- [Pokédex](https://gochecklists.app/dex) — Track Pokémon species released in Pokémon GO.
+- [ShinyDex](https://gochecklists.app/shiny) — Track species with released shiny variants.
+- [LuckyDex](https://gochecklists.app/lucky) — Track lucky Pokémon from released, trade-eligible species.
+- [UnownDex](https://gochecklists.app/unown) — Track all 28 Unown letters and symbols.
+- [ShadowDex](https://gochecklists.app/shadow) — Track species with released Shadow variants.
+
+## Public checklist data
+
+The [GOChecklists JSON dataset](https://gochecklists.app/data/checklists.json) provides machine-readable Pokémon GO checklist data generated from the same [Pokémon species data](src/data/pokemon.ts) and [Unown form list](src/services/pokemon.ts) used by the app. It is updated automatically with each production build and is publicly accessible without an account.
+
+- `pokemon` contains species names, National Pokédex numbers, and boolean flags for released species (`released`), shiny releases (`shinyReleased`), lucky eligibility (`luckyEligible`), and Shadow releases (`shadowReleased`).
+- `checklists` contains the URL, name, total, and modification date for each checklist, with the Unown forms in `checklists.unown.forms`.
+- `sources` identifies the source files and their Git-derived modification dates.
+- `schemaVersion` identifies the JSON format version. Modification dates are included when they can be verified from Git history.
+
+The availability flags describe releases throughout Pokémon GO's history. Current encounters, events, and Team GO Rocket lineups vary.
 
 ## Tech Stack
 
