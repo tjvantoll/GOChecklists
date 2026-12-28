@@ -16,6 +16,7 @@ export default defineConfig({
       pages: publicRoutes.map((path) => ({ path })),
       prerender: {
         enabled: true,
+        concurrency: 1,
         autoStaticPathsDiscovery: false,
         crawlLinks: false,
         autoSubfolderIndex: false,
@@ -23,5 +24,7 @@ export default defineConfig({
     }),
     viteReact(),
   ],
+  // TanStack's build-time preview server connects over this loopback address.
+  preview: { host: "127.0.0.1" },
   resolve: { tsconfigPaths: true },
 });
