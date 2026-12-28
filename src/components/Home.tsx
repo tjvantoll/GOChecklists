@@ -153,6 +153,7 @@ function ChecklistPreview() {
 }
 
 export default function Home() {
+  const [isProgressReady, setIsProgressReady] = useState(false);
   const [progress, setProgress] = useState<Record<string, ChecklistProgress>>(() => {
     const service = new PokemonService();
     return Object.fromEntries(navigationItems.map((item) => [item.mode, {
@@ -176,6 +177,7 @@ export default function Home() {
       }
     }
     setProgress((previous) => ({ ...previous, ...savedProgress }));
+    setIsProgressReady(true);
   }, []);
 
   return (
@@ -240,8 +242,9 @@ export default function Home() {
                             aria-label={`${item.title} progress`}
                             value={stats.caught}
                             max={stats.total}
+                            hidden={!isProgressReady}
                           />
-                          <span className={styles.cardCount}>
+                          <span className={styles.cardCount} hidden={!isProgressReady}>
                             <strong>{stats.caught}</strong> / {stats.total} collected
                           </span>
                         </>

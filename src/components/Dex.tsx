@@ -35,6 +35,8 @@ export default function Dex({ pageMode }: DexProps) {
   const [owned, setOwned] = React.useState(0);
   const [showSettings, setShowSettings] = React.useState(false);
   const [sortOrder, setSortOrder] = React.useState(DexModes.getDefaultSortOrder(pageMode));
+  const [loadedPageMode, setLoadedPageMode] = React.useState<string | null>(null);
+  const isReady = loadedPageMode === pageMode;
 
   React.useLayoutEffect(() => {
     // Restore browser-specific progress and sorting before painting the hydrated checklist.
@@ -47,6 +49,7 @@ export default function Dex({ pageMode }: DexProps) {
     setOwned(() => {
       return mons.filter((mon) => mon.owned).length;
     });
+    setLoadedPageMode(pageMode);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pageMode]);
 
@@ -163,12 +166,14 @@ export default function Dex({ pageMode }: DexProps) {
             pageMode={pageMode}
             settingsClick={toggleSettings}
           />
-          <div className={styles.progressSection}>
+          <div className={styles.progressSection} hidden={!isReady}>
             <Progressbar value={owned} max={mons.length} />
           </div>
         </div>
 
-        {sortOrder === SortModes.ID ? buildPokedexSortedList() : buildList()}
+        <div hidden={!isReady}>
+          {sortOrder === SortModes.ID ? buildPokedexSortedList() : buildList()}
+        </div>
       </div>
 
       <Settings

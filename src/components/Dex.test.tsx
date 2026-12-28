@@ -24,7 +24,7 @@ test("Test out default rendering", async () => {
   expect(text).toBeTruthy();
 });
 
-test("The prerendered checklist includes every entry without browser-specific progress", () => {
+test("The prerendered checklist stays hidden until saved progress and sorting are restored", () => {
   localStorage.setItem("unown", JSON.stringify(["A"]));
   localStorage.setItem("sortOrder-unown", SortModes.CHECKED);
   try {
@@ -32,10 +32,26 @@ test("The prerendered checklist includes every entry without browser-specific pr
     const page = new DOMParser().parseFromString(html, "text/html");
     const cards = page.querySelectorAll('[role="button"][aria-pressed="false"]');
     expect(cards).toHaveLength(28);
+    expect(Array.from(cards).every((card) => card.closest("[hidden]"))).toBe(true);
+    expect(page.querySelector('progress')?.closest("[hidden]")).not.toBeNull();
     expect(page.querySelector('progress')?.getAttribute('max')).toBe('28');
     expect(page.querySelector('progress')?.getAttribute('value')).toBe('0');
     expect(page.querySelector('[aria-label="Check A"]')).not.toBeNull();
     expect(page.querySelector('[aria-label="Check ?"]')).not.toBeNull();
+
+    const container = document.createElement("div");
+    container.innerHTML = html;
+    document.body.appendChild(container);
+    render(<Dex pageMode={DexModes.UNOWN} />, { container, hydrate: true });
+
+    const restoredCards = Array.from(container.querySelectorAll("[aria-pressed]"));
+    expect(restoredCards).toHaveLength(28);
+    expect(restoredCards.every((card) => !card.closest("[hidden]"))).toBe(true);
+    expect(restoredCards.at(-1)).toHaveAccessibleName("Uncheck A");
+    expect(restoredCards.at(-1)).toHaveAttribute("aria-pressed", "true");
+    const progress = screen.getByRole("progressbar", { name: "Collection progress" });
+    expect(progress).toBeVisible();
+    expect(progress).toHaveAttribute("value", "1");
   } finally {
     localStorage.removeItem("unown");
     localStorage.removeItem("sortOrder-unown");

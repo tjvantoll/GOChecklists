@@ -4,6 +4,7 @@ import type { AnchorHTMLAttributes } from "react";
 import { homeFaq } from "../services/home-faq";
 import { getHomeHead } from "../services/seo";
 import Home from "./Home";
+import styles from "./Home.module.css";
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
@@ -30,6 +31,8 @@ test("The prerendered homepage includes all checklist links and public totals", 
     const progress = link.querySelector("progress");
     expect(Number(progress?.getAttribute("max"))).toBeGreaterThan(0);
     expect(progress?.getAttribute("value")).toBe("0");
+    expect(progress?.hasAttribute("hidden")).toBe(true);
+    expect(link.querySelector(`.${styles.cardCount}`)?.hasAttribute("hidden")).toBe(true);
   }
 });
 
