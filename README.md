@@ -21,6 +21,7 @@ The [GOChecklists JSON dataset](https://gochecklists.app/data/checklists.json) p
 - `pokemon` contains species names, National Pokédex numbers, and boolean flags for released species (`released`), shiny releases (`shinyReleased`), lucky eligibility (`luckyEligible`), and Shadow releases (`shadowReleased`).
 - `checklists` contains the URL, name, total, and modification date for each checklist, with the Unown forms in `checklists.unown.forms`.
 - `sources` identifies the source files and their Git-derived modification dates.
+- `creator` and `maintainer` identify [TJ VanToll](https://www.tjvantoll.com/), who created and maintains GOChecklists and its checklist dataset.
 - `schemaVersion` identifies the JSON format version. Modification dates are included when they can be verified from Git history.
 
 The availability flags describe releases throughout Pokémon GO's history. Current encounters, events, and Team GO Rocket lineups vary.

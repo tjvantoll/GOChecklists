@@ -4,6 +4,7 @@ import PokemonService from "./pokemon.ts";
 import {
   checklistDataUrl,
   pokemonDataSourceUrl,
+  projectCreator,
   siteUrl,
   unownDataSourceUrl,
 } from "./site.ts";
@@ -38,6 +39,8 @@ export function getChecklistData(dates: ContentDates) {
     name: "GOChecklists Pokémon GO checklist data",
     description: "Species-level release and trade eligibility data and Unown forms tracked by GOChecklists, an unofficial Pokémon GO collection tracker. Release status describes availability over the game's history. Current encounters and event lineups vary.",
     url: checklistDataUrl,
+    creator: projectCreator,
+    maintainer: projectCreator,
     sources: {
       pokemon: { url: pokemonDataSourceUrl, dateModified: dates.dataModified },
       unown: { url: unownDataSourceUrl, dateModified: dates.unownDataModified },

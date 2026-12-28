@@ -54,3 +54,14 @@ test("The export preserves source and page dates and omits unknown dates", () =>
   expect(dataset.checklists.dex.dateModified).toBe(pageModified);
   expect(dataset.checklists.unown).not.toHaveProperty("dateModified");
 });
+
+test("The public dataset includes the creator and maintainer's public identity", () => {
+  const { creator, maintainer } = getChecklistData({ pages: {} });
+  expect(creator).toEqual({
+    id: "https://www.tjvantoll.com/#person",
+    name: "TJ VanToll",
+    url: "https://www.tjvantoll.com/",
+    sameAs: ["https://github.com/tjvantoll"],
+  });
+  expect(maintainer).toEqual(creator);
+});

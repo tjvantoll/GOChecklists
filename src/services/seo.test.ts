@@ -3,6 +3,14 @@ import PokemonService from "./pokemon";
 import { getChecklistHead, getHomeHead } from "./seo";
 
 const modes = [DexModes.DEX, DexModes.SHINY, DexModes.LUCKY, DexModes.UNOWN, DexModes.SHADOW];
+const person = {
+  "@type": "Person",
+  "@id": "https://www.tjvantoll.com/#person",
+  name: "TJ VanToll",
+  url: "https://www.tjvantoll.com/",
+  sameAs: ["https://github.com/tjvantoll"],
+};
+const personReference = { "@id": person["@id"] };
 
 test.each(modes)("The %s metadata describes the complete public checklist", (mode) => {
   const mons = new PokemonService().getMons(mode, []);
@@ -18,8 +26,11 @@ test.each(modes)("The %s metadata describes the complete public checklist", (mod
       "@type": "CollectionPage",
       url: `https://gochecklists.app/${mode}`,
       description,
+      publisher: person,
       isBasedOn: {
         "@type": "Dataset",
+        creator: personReference,
+        maintainer: personReference,
         distribution: {
           "@type": "DataDownload",
           contentUrl: "https://gochecklists.app/data/checklists.json",
@@ -35,6 +46,25 @@ test.each(modes)("The %s metadata describes the complete public checklist", (mod
   } finally {
     localStorage.removeItem(storageKey);
   }
+});
+
+test("The homepage identifies the same person as site publisher and app and dataset creator and maintainer", () => {
+  const graph = JSON.parse(getHomeHead().scripts[0].children)["@graph"];
+  expect(graph).toContainEqual(person);
+  expect(graph).toContainEqual(expect.objectContaining({
+    "@type": "WebSite",
+    publisher: personReference,
+  }));
+  expect(graph).toContainEqual(expect.objectContaining({
+    "@type": "WebApplication",
+    creator: personReference,
+    maintainer: personReference,
+  }));
+  const webPage = graph.find((entry: { "@type": string }) => entry["@type"] === "WebPage");
+  expect(webPage).toMatchObject({
+    publisher: personReference,
+    isBasedOn: { creator: personReference, maintainer: personReference },
+  });
 });
 
 test("Every page has a unique search title and matching social metadata", () => {

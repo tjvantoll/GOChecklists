@@ -1,10 +1,18 @@
 import DexModes from "./DexModes";
 import { homeFaq } from "./home-faq";
 import PokemonService from "./pokemon";
-import { checklistDataUrl, pokemonDataSourceUrl, siteUrl, unownDataSourceUrl } from "./site";
+import { checklistDataUrl, pokemonDataSourceUrl, projectCreator, siteUrl, unownDataSourceUrl } from "./site";
 import type { ContentDates } from "./site";
 
 declare const __CONTENT_DATES__: ContentDates;
+
+const { id: creatorId, ...creatorDetails } = projectCreator;
+const creatorPerson = {
+  "@type": "Person",
+  "@id": creatorId,
+  ...creatorDetails,
+};
+const creatorReference = { "@id": creatorId };
 
 function getContentDates(): ContentDates {
   return typeof __CONTENT_DATES__ === "undefined"
@@ -22,6 +30,8 @@ function getDataSource(dates: ContentDates, mode?: string) {
       : "Pokémon species and their release, shiny, Shadow and trade eligibility used to generate GOChecklists.",
     url: unown ? unownDataSourceUrl : pokemonDataSourceUrl,
     dateModified: unown ? dates.unownDataModified : dates.dataModified,
+    creator: creatorReference,
+    maintainer: creatorReference,
     distribution: {
       "@type": "DataDownload",
       contentUrl: checklistDataUrl,
@@ -123,6 +133,7 @@ export function getHomeHead() {
         url,
         name: siteName,
         inLanguage: "en",
+        publisher: creatorReference,
       },
       {
         "@type": "WebApplication",
@@ -130,6 +141,8 @@ export function getHomeHead() {
         url,
         name: siteName,
         description: homeDescription,
+        creator: creatorReference,
+        maintainer: creatorReference,
         applicationCategory: "UtilitiesApplication",
         browserRequirements:
           "Requires JavaScript for interactive collection tracking",
@@ -144,6 +157,7 @@ export function getHomeHead() {
         name: homeTitle,
         description: homeDescription,
         inLanguage: "en",
+        publisher: creatorReference,
         dateModified: dates.pages["/"],
         isPartOf: { "@id": `${url}#website` },
         mainEntity: { "@id": `${url}#app` },
@@ -160,6 +174,7 @@ export function getHomeHead() {
           })),
         },
       },
+      creatorPerson,
     ],
   });
 }
@@ -179,6 +194,7 @@ export function getChecklistHead(mode: string) {
     name,
     description,
     inLanguage: "en",
+    publisher: creatorPerson,
     dateModified: dates.pages[`/${mode}`],
     isPartOf: { "@id": `${siteUrl}/#website` },
     isBasedOn: getDataSource(dates, mode),
