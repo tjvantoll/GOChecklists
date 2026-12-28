@@ -4,7 +4,7 @@ GOChecklists is a free, unofficial Pokémon GO checklist and collection tracker.
 
 **[Use GOChecklists at gochecklists.app](https://gochecklists.app/)**
 
-![GOChecklists app](screenshot.png)
+![GOChecklists homepage with an interactive checklist demo and five collection trackers](screenshot.png)
 
 ## Pokémon GO checklists
 
