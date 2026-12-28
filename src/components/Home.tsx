@@ -4,6 +4,7 @@ import {
   ArrowRight,
   BookOpen,
   Check,
+  ChevronDown,
   ChevronRight,
   Clover,
   ListChecks,
@@ -14,6 +15,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import DexModes from "../services/DexModes";
+import { homeFaq } from "../services/home-faq";
 import PokemonService from "../services/pokemon";
 import Header from "./Header";
 import styles from "./Home.module.css";
@@ -261,6 +263,23 @@ export default function Home() {
               <p>Use Settings in any checklist to export a backup or import your collection on another device.</p>
             </div>
           </div>
+
+          <section id="faq" className={styles.faq} aria-labelledby="faq-heading">
+            <div className={styles.sectionHeading}>
+              <h2 id="faq-heading">Frequently asked questions</h2>
+            </div>
+            <div className={styles.faqList}>
+              {homeFaq.map(({ id, question, answer }) => (
+                <details id={id} className={styles.faqItem} key={id}>
+                  <summary>
+                    {question}
+                    <ChevronDown size={18} aria-hidden="true" />
+                  </summary>
+                  <p>{answer}</p>
+                </details>
+              ))}
+            </div>
+          </section>
         </section>
       </main>
     </div>

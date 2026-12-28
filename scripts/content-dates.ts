@@ -82,7 +82,7 @@ export function getContentDates(cwd = process.cwd()): ContentDates {
   for (const route of publicRoutes) {
     const pageContent =
       route === "/"
-        ? ["src/routes/index.tsx", "src/components/Home.tsx"]
+        ? ["src/routes/index.tsx", "src/components/Home.tsx", "src/services/home-faq.ts"]
         : [
             `src/routes${route}.tsx`,
             "src/components/Dex.tsx",

@@ -1,4 +1,5 @@
 import DexModes from "./DexModes";
+import { homeFaq } from "./home-faq";
 import PokemonService from "./pokemon";
 import { checklistDataUrl, pokemonDataSourceUrl, siteUrl, unownDataSourceUrl } from "./site";
 import type { ContentDates } from "./site";
@@ -30,7 +31,7 @@ function getDataSource(dates: ContentDates, mode?: string) {
 }
 
 const siteName = "GOChecklists";
-const homeTitle = "Pokémon GO Checklists & Collection Tracker | GOChecklists";
+const homeTitle = "GOChecklists – Free Checklists for Pokémon GO";
 const homeDescription =
   "Track your Pokémon GO collection with free Pokédex, shiny, lucky, Unown and Shadow Pokémon checklists. No account needed. Progress is saved on your device.";
 const socialImage = `${siteUrl}/images/pwa/home-wide.png`;
@@ -147,6 +148,17 @@ export function getHomeHead() {
         isPartOf: { "@id": `${url}#website` },
         mainEntity: { "@id": `${url}#app` },
         isBasedOn: getDataSource(dates),
+        hasPart: {
+          "@type": "WebPageElement",
+          "@id": `${url}#faq`,
+          name: "Frequently asked questions",
+          hasPart: homeFaq.map(({ id, question, answer }) => ({
+            "@type": "Question",
+            "@id": `${url}#${id}`,
+            name: question,
+            acceptedAnswer: { "@type": "Answer", text: answer },
+          })),
+        },
       },
     ],
   });
