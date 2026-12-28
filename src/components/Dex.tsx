@@ -36,10 +36,10 @@ export default function Dex({ pageMode }: DexProps) {
   const [showSettings, setShowSettings] = React.useState(false);
   const [sortOrder, setSortOrder] = React.useState(DexModes.getDefaultSortOrder(pageMode));
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     document.title = "GOChecklists: " + DexModes.getPageTitle(pageMode);
 
-    // Restore browser-specific progress and sorting after the public HTML hydrates.
+    // Restore browser-specific progress and sorting before painting the hydrated checklist.
     const mons = pokemonService.getMons(pageMode);
     const savedSortOrder = getSortOrder();
     const sortedMons = pokemonService.sort(mons, savedSortOrder);
@@ -125,7 +125,7 @@ export default function Dex({ pageMode }: DexProps) {
 
   const buildList = () => {
     return (
-      <div className={styles.monList}>
+      <div key="flat" className={styles.monList}>
         {mons.map((mon) => buildListItem(mon))}
       </div>
     );
@@ -133,7 +133,7 @@ export default function Dex({ pageMode }: DexProps) {
 
   const buildPokedexSortedList = () => {
     return (
-      <div className={styles.monList}>
+      <div key="grouped" className={styles.monList}>
         {groupedMons.map((group, index) => (
           <div className={styles.cardGroup} key={index}>
             {group.map((mon) => {
