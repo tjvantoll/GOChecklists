@@ -160,8 +160,6 @@ export default function Home() {
   });
 
   useEffect(() => {
-    document.title = "GOChecklists: Free checklists for Pokémon GO";
-
     const service = new PokemonService();
     const savedProgress: Record<string, ChecklistProgress> = {};
     for (const item of navigationItems) {

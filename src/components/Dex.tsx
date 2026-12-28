@@ -37,8 +37,6 @@ export default function Dex({ pageMode }: DexProps) {
   const [sortOrder, setSortOrder] = React.useState(DexModes.getDefaultSortOrder(pageMode));
 
   React.useLayoutEffect(() => {
-    document.title = "GOChecklists: " + DexModes.getPageTitle(pageMode);
-
     // Restore browser-specific progress and sorting before painting the hydrated checklist.
     const mons = pokemonService.getMons(pageMode);
     const savedSortOrder = getSortOrder();

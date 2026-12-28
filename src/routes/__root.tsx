@@ -5,9 +5,11 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import PwaStatus from "../components/PwaStatus";
+import { siteMeta } from "../services/seo";
 import "../global.css";
 
 export const Route = createRootRoute({
+  head: () => ({ meta: siteMeta }),
   component: RootComponent,
 });
 
@@ -16,11 +18,6 @@ function RootComponent() {
     <html lang="en">
       <head>
         <meta charSet="utf-8" />
-        <title>GOChecklists: Free checklists for Pokémon GO</title>
-        <meta
-          name="description"
-          content="Simple, free, up-to-date checklists for Pokémon GO. Track what you’ve caught and see which Pokémon you’re still missing."
-        />
         <meta name="theme-color" content="#ffffff" />
         <meta
           name="viewport"

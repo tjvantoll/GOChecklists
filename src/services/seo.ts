@@ -1,0 +1,138 @@
+import DexModes from "./DexModes";
+import PokemonService from "./pokemon";
+
+const siteUrl = "https://gochecklists.app";
+const siteName = "GOChecklists";
+const homeTitle = "Pokémon GO Checklists & Collection Tracker | GOChecklists";
+const homeDescription =
+  "Track your Pokémon GO collection with free Pokédex, shiny, lucky, Unown and Shadow Pokémon checklists. No account needed. Progress is saved on your device.";
+const socialImage = `${siteUrl}/images/pwa/home-wide.png`;
+const socialImageAlt =
+  "GOChecklists homepage with an interactive Pokémon checklist demo";
+
+export const siteMeta = [
+  { title: homeTitle },
+  { name: "description", content: homeDescription },
+  { property: "og:site_name", content: siteName },
+  { property: "og:type", content: "website" },
+  { property: "og:locale", content: "en_US" },
+  { property: "og:image", content: socialImage },
+  { property: "og:image:type", content: "image/png" },
+  { property: "og:image:width", content: "1440" },
+  { property: "og:image:height", content: "1000" },
+  { property: "og:image:alt", content: socialImageAlt },
+  { name: "twitter:card", content: "summary_large_image" },
+  { name: "twitter:image", content: socialImage },
+  { name: "twitter:image:alt", content: socialImageAlt },
+];
+
+const checklistMetadata: Record<
+  string,
+  { name: string; description: (total: number) => string }
+> = {
+  [DexModes.DEX]: {
+    name: "Pokémon GO Pokédex Checklist & Tracker",
+    description: (total) =>
+      `Track ${total} released Pokémon species, check off your catches and find missing Pokémon. Free Pokémon GO Pokédex tracker with no account needed.`,
+  },
+  [DexModes.SHINY]: {
+    name: "Pokémon GO Shiny Checklist & Tracker",
+    description: (total) =>
+      `Track ${total} Pokémon with released shiny variants in Pokémon GO. Check off the shinies you've caught and see what's missing. Free, no account needed.`,
+  },
+  [DexModes.LUCKY]: {
+    name: "Pokémon GO Lucky Pokémon Checklist",
+    description: (total) =>
+      `Track ${total} released, trade-eligible Pokémon in Pokémon GO. Mark your lucky Pokémon and see which ones you still need. Free, no account needed.`,
+  },
+  [DexModes.UNOWN]: {
+    name: "Pokémon GO Unown Checklist & Tracker",
+    description: (total) =>
+      `Track all ${total} Unown forms (A–Z, ! and ?) in Pokémon GO. Check off your collection and save your progress on your device. Free, no account needed.`,
+  },
+  [DexModes.SHADOW]: {
+    name: "Pokémon GO Shadow Pokémon Checklist",
+    description: (total) =>
+      `Track ${total} Pokémon species with released Shadow variants in Pokémon GO. Check off your rescues and see what's missing. Free, no account needed.`,
+  },
+};
+
+function getPageHead(
+  url: string,
+  title: string,
+  description: string,
+  structuredData: object,
+) {
+  return {
+    meta: [
+      { title },
+      { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+      { property: "og:url", content: url },
+      { name: "twitter:title", content: title },
+      { name: "twitter:description", content: description },
+    ],
+    links: [{ rel: "canonical", href: url }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+      },
+    ],
+  };
+}
+
+export function getHomeHead() {
+  const url = `${siteUrl}/`;
+  return getPageHead(url, homeTitle, homeDescription, {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${url}#website`,
+        url,
+        name: siteName,
+        inLanguage: "en",
+      },
+      {
+        "@type": "WebApplication",
+        "@id": `${url}#app`,
+        url,
+        name: siteName,
+        description: homeDescription,
+        applicationCategory: "UtilitiesApplication",
+        browserRequirements:
+          "Requires JavaScript for interactive collection tracking",
+        isAccessibleForFree: true,
+        offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+        featureList: Object.values(checklistMetadata).map(({ name }) => name),
+      },
+    ],
+  });
+}
+
+export function getChecklistHead(mode: string) {
+  const mons = new PokemonService().getMons(mode, []);
+  const { name, description: describe } = checklistMetadata[mode];
+  const description = describe(mons.length);
+  const url = `${siteUrl}/${mode}`;
+  const title = `${name} | ${siteName}`;
+  return getPageHead(url, title, description, {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${url}#webpage`,
+    url,
+    name,
+    description,
+    inLanguage: "en",
+    isPartOf: { "@id": `${siteUrl}/#website` },
+    mainEntity: {
+      "@type": "ItemList",
+      name,
+      numberOfItems: mons.length,
+      itemListOrder: "https://schema.org/ItemListUnordered",
+      itemListElement: mons.map((mon) => mon.name),
+    },
+  });
+}
