@@ -1,0 +1,6 @@
+{
+  "name": "netlify-plugin-gochecklists-indexnow",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module"
+}
