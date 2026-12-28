@@ -2,13 +2,14 @@ import netlify from "@netlify/vite-plugin-tanstack-start";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
+import { publicRoutes } from "./src/services/site.ts";
 
 export default defineConfig({
   plugins: [
     netlify(),
     tanstackStart({
       spa: { enabled: true, maskPath: "/pwa-shell" },
-      pages: ["/", "/dex", "/shiny", "/lucky", "/unown", "/shadow"].map((path) => ({ path })),
+      pages: publicRoutes.map((path) => ({ path })),
       prerender: {
         enabled: true,
         autoStaticPathsDiscovery: false,

@@ -1,7 +1,7 @@
 import DexModes from "./DexModes";
 import PokemonService from "./pokemon";
+import { siteUrl } from "./site";
 
-const siteUrl = "https://gochecklists.app";
 const siteName = "GOChecklists";
 const homeTitle = "Pokémon GO Checklists & Collection Tracker | GOChecklists";
 const homeDescription =
