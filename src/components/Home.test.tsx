@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import type { AnchorHTMLAttributes } from "react";
 import Home from "./Home";
 
@@ -14,6 +15,21 @@ vi.mock("@tanstack/react-router", () => ({
 
 beforeEach(() => localStorage.clear());
 afterEach(() => localStorage.clear());
+
+test("The prerendered homepage includes all checklist links and public totals", () => {
+  localStorage.setItem("dex", JSON.stringify([1, 4]));
+  const html = renderToString(<Home />);
+  const page = new DOMParser().parseFromString(html, "text/html");
+  const links = Array.from(page.querySelectorAll("a[data-checklist]"));
+  expect(links.map((link) => link.getAttribute("href"))).toEqual([
+    "/dex", "/shiny", "/lucky", "/unown", "/shadow",
+  ]);
+  for (const link of links) {
+    const progress = link.querySelector("progress");
+    expect(Number(progress?.getAttribute("max"))).toBeGreaterThan(0);
+    expect(progress?.getAttribute("value")).toBe("0");
+  }
+});
 
 test("Displays saved collection progress for each checklist", () => {
   localStorage.setItem("dex", JSON.stringify([1, 4]));

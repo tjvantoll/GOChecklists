@@ -28,14 +28,13 @@ export default class PokemonService {
     return window.location.pathname.replace("/", "");
   }
 
-  getMons(pageMode: string): Mon[] {
+  getMons(pageMode: string, ownedMons = this.read(pageMode) || []): Mon[] {
     return pageMode === DexModes.UNOWN
-      ? this.filterUnown()
-      : this.filter(pokemonData, pageMode);
+      ? this.filterUnown(ownedMons)
+      : this.filter(pokemonData, pageMode, ownedMons);
   }
 
-  filter(allMons: Pokemon[], pageMode: string): Pokemon[] {
-    const ownedMons = this.read(pageMode) || [];
+  filter(allMons: Pokemon[], pageMode: string, ownedMons = this.read(pageMode) || []): Pokemon[] {
     const availableMons = allMons.filter((mon) => {
       switch (pageMode) {
         case DexModes.DEX:
@@ -51,20 +50,13 @@ export default class PokemonService {
       }
     });
 
-    // Reset the data from previous runs
-    pokemonData.forEach((mon) => {
-      mon.owned = false;
-    });
-    availableMons.forEach((mon) => {
-      if ((ownedMons as number[]).includes(mon.id)) {
-        mon.owned = true;
-      }
-    });
-    return availableMons;
+    return availableMons.map((mon) => ({
+      ...mon,
+      owned: ownedMons.includes(mon.id),
+    }));
   }
 
-  filterUnown(): UnownMon[] {
-    const ownedMons = (this.read(DexModes.UNOWN) || []) as string[];
+  filterUnown(ownedMons = this.read(DexModes.UNOWN) || []): UnownMon[] {
     const unownToReturn: UnownMon[] = [];
 
     Array.from(UNOWN_VALUES).forEach((unown) => {

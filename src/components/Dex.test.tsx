@@ -1,10 +1,12 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import type { AnchorHTMLAttributes } from "react";
 
 import Dex from "./Dex";
 import styles from "./Dex.module.css";
 
 import DexModes from "../services/DexModes";
+import SortModes from "../services/SortModes";
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
@@ -20,6 +22,24 @@ test("Test out default rendering", async () => {
   const { findByText } = render(<Dex pageMode={DexModes.DEX} />);
   const text = await findByText(/Bulbasaur/i);
   expect(text).toBeTruthy();
+});
+
+test("The prerendered checklist includes every entry without browser-specific progress", () => {
+  localStorage.setItem("unown", JSON.stringify(["A"]));
+  localStorage.setItem("sortOrder-unown", SortModes.CHECKED);
+  try {
+    const html = renderToString(<Dex pageMode={DexModes.UNOWN} />);
+    const page = new DOMParser().parseFromString(html, "text/html");
+    const cards = page.querySelectorAll('[role="button"][aria-pressed="false"]');
+    expect(cards).toHaveLength(28);
+    expect(page.querySelector('progress')?.getAttribute('max')).toBe('28');
+    expect(page.querySelector('progress')?.getAttribute('value')).toBe('0');
+    expect(page.querySelector('[aria-label="Check A"]')).not.toBeNull();
+    expect(page.querySelector('[aria-label="Check ?"]')).not.toBeNull();
+  } finally {
+    localStorage.removeItem("unown");
+    localStorage.removeItem("sortOrder-unown");
+  }
 });
 
 test("Only ShadowDex cards apply the shadow aura to the regular sprites", () => {

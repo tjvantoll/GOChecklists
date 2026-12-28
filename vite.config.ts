@@ -8,6 +8,13 @@ export default defineConfig({
     netlify(),
     tanstackStart({
       spa: { enabled: true, maskPath: "/pwa-shell" },
+      pages: ["/", "/dex", "/shiny", "/lucky", "/unown", "/shadow"].map((path) => ({ path })),
+      prerender: {
+        enabled: true,
+        autoStaticPathsDiscovery: false,
+        crawlLinks: false,
+        autoSubfolderIndex: false,
+      },
     }),
     viteReact(),
   ],

@@ -6,7 +6,6 @@ import SortModes from "../services/SortModes";
 import PokemonService from "../services/pokemon";
 import type { Mon, Pokemon } from "../services/pokemon";
 import SettingsService from "../services/settings";
-import Render from "./Render";
 
 import Header from "./Header";
 import Progressbar from "./Progressbar";
@@ -27,24 +26,31 @@ export default function Dex({ pageMode }: DexProps) {
     );
   };
 
-  const [mons, setMons] = React.useState<Mon[]>([]);
-  const [groupedMons, setGroupedMons] = React.useState<Mon[][]>([]);
+  const [mons, setMons] = React.useState<Mon[]>(() =>
+    pokemonService.sort(pokemonService.getMons(pageMode, []), DexModes.getDefaultSortOrder(pageMode)),
+  );
+  const [groupedMons, setGroupedMons] = React.useState<Mon[][]>(() =>
+    pokemonService.getGroupedMons(mons),
+  );
   const [owned, setOwned] = React.useState(0);
   const [showSettings, setShowSettings] = React.useState(false);
-  const [sortOrder, setSortOrder] = React.useState(getSortOrder());
+  const [sortOrder, setSortOrder] = React.useState(DexModes.getDefaultSortOrder(pageMode));
 
   React.useEffect(() => {
     document.title = "GOChecklists: " + DexModes.getPageTitle(pageMode);
 
+    // Restore browser-specific progress and sorting after the public HTML hydrates.
     const mons = pokemonService.getMons(pageMode);
-    const sortedMons = pokemonService.sort(mons, sortOrder);
+    const savedSortOrder = getSortOrder();
+    const sortedMons = pokemonService.sort(mons, savedSortOrder);
+    setSortOrder(savedSortOrder);
     setMons(sortedMons);
     setGroupedMons(pokemonService.getGroupedMons(sortedMons));
     setOwned(() => {
       return mons.filter((mon) => mon.owned).length;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pageMode, sortOrder]);
+  }, [pageMode]);
 
   const sort = () => {
     const sortedMons = pokemonService.sort(mons, getSortOrder());
@@ -164,10 +170,7 @@ export default function Dex({ pageMode }: DexProps) {
           </div>
         </div>
 
-        <Render if={sortOrder === SortModes.ID}>
-          {buildPokedexSortedList()}
-        </Render>
-        <Render if={sortOrder !== SortModes.ID}>{buildList()}</Render>
+        {sortOrder === SortModes.ID ? buildPokedexSortedList() : buildList()}
       </div>
 
       <Settings

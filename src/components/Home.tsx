@@ -151,7 +151,13 @@ function ChecklistPreview() {
 }
 
 export default function Home() {
-  const [progress, setProgress] = useState<Record<string, ChecklistProgress>>({});
+  const [progress, setProgress] = useState<Record<string, ChecklistProgress>>(() => {
+    const service = new PokemonService();
+    return Object.fromEntries(navigationItems.map((item) => [item.mode, {
+      caught: 0,
+      total: service.getMons(item.mode, []).length,
+    }]));
+  });
 
   useEffect(() => {
     document.title = "GOChecklists: Free checklists for Pokémon GO";
@@ -169,7 +175,7 @@ export default function Home() {
         // The checklist links remain accessible if browser storage is unavailable.
       }
     }
-    setProgress(savedProgress);
+    setProgress((previous) => ({ ...previous, ...savedProgress }));
   }, []);
 
   return (

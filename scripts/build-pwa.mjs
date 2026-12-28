@@ -44,9 +44,12 @@ const manifestFile = join(output, "manifest.json");
 const manifest = JSON.parse(await readFile(manifestFile, "utf8"));
 const installImages = [...manifest.icons, ...manifest.screenshots]
   .map((image) => join(output, image.src));
+const pageFiles = new Map([manifest.start_url, ...manifest.shortcuts.map((shortcut) => shortcut.url)]
+  .map((route) => [join(output, route === "/" ? "index.html" : `${route.slice(1)}.html`), route]));
 
 const coreFiles = [...new Set([
   ...["_shell.html", ...homeSprites].map((file) => join(output, file)),
+  ...pageFiles.keys(),
   manifestFile,
   ...installImages,
   ...await listFiles(join(output, "assets")),
@@ -63,7 +66,7 @@ const spriteFiles = [
 const spriteVersion = await hashFiles(spriteFiles);
 const template = await readFile(new URL("../src/service-worker.js", import.meta.url), "utf8");
 const buildVersion = await hashFiles(coreFiles, template + spriteVersion);
-const precacheUrls = [...new Set(coreFiles.map(toAssetPath))].sort();
+const precacheUrls = [...new Set(coreFiles.map((file) => pageFiles.get(file) ?? toAssetPath(file)))].sort();
 
 const serviceWorker = template
   .replace("__BUILD_VERSION__", buildVersion)

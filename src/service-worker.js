@@ -75,13 +75,14 @@ async function cachedSprite(request) {
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
+  const route = url.pathname.replace(/\/$/, "") || "/";
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
 
-  if (request.mode === "navigate" && appRoutes.has(url.pathname.replace(/\/$/, "") || "/")) {
+  if (request.mode === "navigate" && appRoutes.has(route)) {
     // Keep the HTML and its hashed JavaScript assets on the same app version.
     event.respondWith((async () => {
-      const shell = await caches.match("/_shell.html", { cacheName: APP_CACHE });
-      return shell || fetch(request);
+      const page = await caches.match(route, { cacheName: APP_CACHE });
+      return page || fetch(request);
     })());
   } else if (precachedPaths.has(url.pathname) && !url.search) {
     event.respondWith(cachedAsset(request));
