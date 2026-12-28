@@ -78,6 +78,7 @@ export function getContentDates(cwd = process.cwd()): ContentDates {
   }
 
   dates.dataModified = latestDate([dataPath]);
+  dates.unownDataModified = latestDate(["src/services/pokemon.ts"]);
   for (const route of publicRoutes) {
     const pageContent =
       route === "/"

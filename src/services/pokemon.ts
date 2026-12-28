@@ -1,7 +1,7 @@
-import DexModes from "./DexModes";
-import SortModes from "./SortModes";
+import DexModes from "./DexModes.ts";
+import SortModes from "./SortModes.ts";
 
-import pokemonData from "../data/pokemon";
+import pokemonData from "../data/pokemon.ts";
 
 export interface Pokemon {
   name: string;

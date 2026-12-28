@@ -18,6 +18,14 @@ test.each(modes)("The %s metadata describes the complete public checklist", (mod
       "@type": "CollectionPage",
       url: `https://gochecklists.app/${mode}`,
       description,
+      isBasedOn: {
+        "@type": "Dataset",
+        distribution: {
+          "@type": "DataDownload",
+          contentUrl: "https://gochecklists.app/data/checklists.json",
+          encodingFormat: "application/json",
+        },
+      },
       mainEntity: {
         "@type": "ItemList",
         numberOfItems: mons.length,
@@ -44,8 +52,10 @@ test("Every page has a unique search title and matching social metadata", () => 
 test("Page modification dates and the availability dataset's modification date are distinct", () => {
   const dataModified = "2026-01-01T10:00:00-05:00";
   const pageModified = "2026-01-02T10:00:00-05:00";
+  const unownDataModified = "2025-12-31T10:00:00-05:00";
   vi.stubGlobal("__CONTENT_DATES__", {
     dataModified,
+    unownDataModified,
     pages: {
       "/": pageModified,
       "/shiny": pageModified,
@@ -65,14 +75,22 @@ test("Page modification dates and the availability dataset's modification date a
     );
     expect(homePage).toMatchObject({
       dateModified: pageModified,
-      isBasedOn: { dateModified: dataModified },
+      isBasedOn: {
+        dateModified: dataModified,
+        distribution: { contentUrl: "https://gochecklists.app/data/checklists.json" },
+      },
     });
     expect(shiny).toMatchObject({
       dateModified: pageModified,
       isBasedOn: { dateModified: dataModified },
     });
-    expect(unown.dateModified).toBe(pageModified);
-    expect(unown).not.toHaveProperty("isBasedOn");
+    expect(unown).toMatchObject({
+      dateModified: pageModified,
+      isBasedOn: {
+        dateModified: unownDataModified,
+        url: "https://github.com/tjvantoll/GOChecklists/blob/main/src/services/pokemon.ts",
+      },
+    });
   } finally {
     vi.unstubAllGlobals();
   }
@@ -85,7 +103,8 @@ test("Structured data omits unavailable modification dates", () => {
       getChecklistHead(DexModes.SHINY).scripts[0].children,
     );
     expect(shiny).not.toHaveProperty("dateModified");
-    expect(shiny).not.toHaveProperty("isBasedOn");
+    expect(shiny.isBasedOn).not.toHaveProperty("dateModified");
+    expect(shiny.isBasedOn.distribution.contentUrl).toBe("https://gochecklists.app/data/checklists.json");
   } finally {
     vi.unstubAllGlobals();
   }

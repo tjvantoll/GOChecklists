@@ -12,7 +12,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/build-sitemap.mjs && node scripts/build-pwa.mjs",
+    "build": "vite build && node scripts/build-sitemap.mjs && node scripts/build-checklist-data.mjs && node scripts/build-pwa.mjs",
     "preview": "vite preview",
     "test": "vitest"
   },

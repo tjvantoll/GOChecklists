@@ -66,12 +66,14 @@ test("Content dates follow meaningful commits and omit unverifiable history", ()
     write("README.md", "documentation only");
     commit("2025-01-03T10:00:00-05:00");
     expect(getContentDates(repo).dataModified).toBe(first);
+    expect(getContentDates(repo).unownDataModified).toBe(first);
     expect(getContentDates(repo).pages["/shiny"]).toBe(metadata);
 
     write("src/data/pokemon.ts", "updated dataset");
     commit(data);
     const dates = getContentDates(repo);
     expect(dates.dataModified).toBe(data);
+    expect(dates.unownDataModified).toBe(first);
     expect(dates.pages["/"]).toBe(data);
     expect(dates.pages["/shiny"]).toBe(data);
     expect(dates.pages["/unown"]).toBe(metadata);

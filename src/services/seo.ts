@@ -1,6 +1,6 @@
 import DexModes from "./DexModes";
 import PokemonService from "./pokemon";
-import { siteUrl } from "./site";
+import { checklistDataUrl, pokemonDataSourceUrl, siteUrl, unownDataSourceUrl } from "./site";
 import type { ContentDates } from "./site";
 
 declare const __CONTENT_DATES__: ContentDates;
@@ -11,14 +11,21 @@ function getContentDates(): ContentDates {
     : __CONTENT_DATES__;
 }
 
-function getDataSource(dateModified?: string) {
-  if (!dateModified) return undefined;
+function getDataSource(dates: ContentDates, mode?: string) {
+  const unown = mode === DexModes.UNOWN;
   return {
     "@type": "Dataset",
-    name: "GOChecklists Pokémon GO availability data",
-    description: "Pokémon species and their release, shiny, Shadow and trade eligibility used to generate GOChecklists.",
-    url: "https://github.com/tjvantoll/GOChecklists/blob/main/src/data/pokemon.ts",
-    dateModified,
+    name: unown ? "GOChecklists Unown form data" : "GOChecklists Pokémon GO availability data",
+    description: unown
+      ? "The Unown forms tracked by GOChecklists."
+      : "Pokémon species and their release, shiny, Shadow and trade eligibility used to generate GOChecklists.",
+    url: unown ? unownDataSourceUrl : pokemonDataSourceUrl,
+    dateModified: unown ? dates.unownDataModified : dates.dataModified,
+    distribution: {
+      "@type": "DataDownload",
+      contentUrl: checklistDataUrl,
+      encodingFormat: "application/json",
+    },
   };
 }
 
@@ -139,7 +146,7 @@ export function getHomeHead() {
         dateModified: dates.pages["/"],
         isPartOf: { "@id": `${url}#website` },
         mainEntity: { "@id": `${url}#app` },
-        isBasedOn: getDataSource(dates.dataModified),
+        isBasedOn: getDataSource(dates),
       },
     ],
   });
@@ -162,8 +169,7 @@ export function getChecklistHead(mode: string) {
     inLanguage: "en",
     dateModified: dates.pages[`/${mode}`],
     isPartOf: { "@id": `${siteUrl}/#website` },
-    isBasedOn:
-      mode === DexModes.UNOWN ? undefined : getDataSource(dates.dataModified),
+    isBasedOn: getDataSource(dates, mode),
     mainEntity: {
       "@type": "ItemList",
       name,

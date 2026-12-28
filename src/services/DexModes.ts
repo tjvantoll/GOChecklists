@@ -1,4 +1,4 @@
-import SortModes from "./SortModes";
+import SortModes from "./SortModes.ts";
 
 export default class DexModes {
   static DEX = "dex";
