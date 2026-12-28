@@ -34,6 +34,15 @@ export default class PokemonService {
       : this.filter(pokemonData, pageMode, ownedMons);
   }
 
+  getImagePath(mon: Mon, pageMode: string): string {
+    const basePath = pageMode === DexModes.SHINY ? "shiny-sprites" : "sprites";
+    if (pageMode === DexModes.UNOWN) {
+      const name = mon.name === "?" ? "question" : mon.name.toLowerCase();
+      return `/images/${basePath}/201-${name}.png`;
+    }
+    return `/images/${basePath}/${(mon as Pokemon).id}.png`;
+  }
+
   filter(allMons: Pokemon[], pageMode: string, ownedMons = this.read(pageMode) || []): Pokemon[] {
     const availableMons = allMons.filter((mon) => {
       switch (pageMode) {

@@ -10,6 +10,7 @@ import SettingsService from "../services/settings";
 import Header from "./Header";
 import Progressbar from "./Progressbar";
 import Settings from "./Settings";
+import Share from "./Share";
 
 interface DexProps {
   pageMode: string;
@@ -34,6 +35,7 @@ export default function Dex({ pageMode }: DexProps) {
   );
   const [owned, setOwned] = React.useState(0);
   const [showSettings, setShowSettings] = React.useState(false);
+  const [shareItems, setShareItems] = React.useState<Mon[] | null>(null);
   const [sortOrder, setSortOrder] = React.useState(DexModes.getDefaultSortOrder(pageMode));
   const [loadedPageMode, setLoadedPageMode] = React.useState<string | null>(null);
   const isReady = loadedPageMode === pageMode;
@@ -49,6 +51,7 @@ export default function Dex({ pageMode }: DexProps) {
     setOwned(() => {
       return mons.filter((mon) => mon.owned).length;
     });
+    setShareItems(null);
     setLoadedPageMode(pageMode);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pageMode]);
@@ -59,7 +62,7 @@ export default function Dex({ pageMode }: DexProps) {
   };
 
   const toggleOwned = (mon: Mon) => {
-    if (showSettings) {
+    if (showSettings || shareItems !== null) {
       return;
     }
 
@@ -75,16 +78,6 @@ export default function Dex({ pageMode }: DexProps) {
     if (document.activeElement instanceof HTMLElement) {
       document.activeElement.blur();
     }
-  };
-
-  const getImagePath = (mon: Mon) => {
-    const basePath = pageMode === DexModes.SHINY ? "shiny-sprites" : "sprites";
-
-    if (pageMode === DexModes.UNOWN) {
-      const name = mon.name === "?" ? "question" : mon.name.toLowerCase();
-      return `/images/${basePath}/201-${name}.png`;
-    }
-    return `/images/${basePath}/${(mon as Pokemon).id}.png`;
   };
 
   const buildListItem = (mon: Mon) => {
@@ -119,7 +112,7 @@ export default function Dex({ pageMode }: DexProps) {
           src="/images/checked.png"
           alt="Select"
         />
-        <img className={styles.sprite} alt="" src={getImagePath(mon)} />
+        <img className={styles.sprite} alt="" src={pokemonService.getImagePath(mon, pageMode)} />
       </div>
     );
   };
@@ -149,6 +142,10 @@ export default function Dex({ pageMode }: DexProps) {
   const toggleSettings = () => {
     setShowSettings(!showSettings);
   };
+  const openShare = () => {
+    const visibleMons = sortOrder === SortModes.ID ? groupedMons.flat() : mons;
+    setShareItems(visibleMons.filter((mon) => !mon.owned));
+  };
   const onSortOrderChange = (newSortOrder: string) => {
     setSortOrder(newSortOrder);
     settingsService.writeSortOrder(newSortOrder, pageMode);
@@ -165,6 +162,8 @@ export default function Dex({ pageMode }: DexProps) {
           <Header
             pageMode={pageMode}
             settingsClick={toggleSettings}
+            shareClick={openShare}
+            shareDisabled={!isReady}
           />
           <div className={styles.progressSection} hidden={!isReady}>
             <Progressbar value={owned} max={mons.length} />
@@ -183,6 +182,9 @@ export default function Dex({ pageMode }: DexProps) {
         sortOrder={sortOrder}
         onSortOrderChange={onSortOrderChange}
       />
+      {isReady && shareItems !== null && (
+        <Share pageMode={pageMode} mons={shareItems} onClose={() => setShareItems(null)} />
+      )}
     </React.Fragment>
   );
 }

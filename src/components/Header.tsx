@@ -1,12 +1,14 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Check, ChevronDown, ChevronLeft, Settings } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, Settings, Share2 } from "lucide-react";
 import DexModes from "../services/DexModes";
 import styles from "./Header.module.css";
 
 interface HeaderProps {
   pageMode?: string;
   settingsClick?: () => void;
+  shareClick?: () => void;
+  shareDisabled?: boolean;
 }
 
 const checklistLinks = [
@@ -89,7 +91,7 @@ function ChecklistSwitcher({ pageMode }: { pageMode: string }) {
   );
 }
 
-export default function Header({ pageMode, settingsClick }: HeaderProps) {
+export default function Header({ pageMode, settingsClick, shareClick, shareDisabled }: HeaderProps) {
   const navigate = useNavigate();
   const branding = (
     <>
@@ -115,19 +117,37 @@ export default function Header({ pageMode, settingsClick }: HeaderProps) {
               {branding}
             </button>
             {pageMode && <ChecklistSwitcher key={pageMode} pageMode={pageMode} />}
-            <button
-              type="button"
-              className={styles.settings}
-              onClick={(event) => {
-                event.currentTarget.focus({ preventScroll: true });
-                settingsClick();
-              }}
-              aria-label="Settings"
-              aria-haspopup="dialog"
-            >
-              <Settings size={21} aria-hidden="true" />
-              <span>Settings</span>
-            </button>
+            <div className={styles.actions}>
+              {shareClick && (
+                <button
+                  type="button"
+                  className={styles.action}
+                  disabled={shareDisabled}
+                  onClick={(event) => {
+                    event.currentTarget.focus({ preventScroll: true });
+                    shareClick();
+                  }}
+                  aria-label="Share"
+                  aria-haspopup="dialog"
+                >
+                  <Share2 size={21} aria-hidden="true" />
+                  <span>Share</span>
+                </button>
+              )}
+              <button
+                type="button"
+                className={styles.action}
+                onClick={(event) => {
+                  event.currentTarget.focus({ preventScroll: true });
+                  settingsClick();
+                }}
+                aria-label="Settings"
+                aria-haspopup="dialog"
+              >
+                <Settings size={21} aria-hidden="true" />
+                <span>Settings</span>
+              </button>
+            </div>
           </>
         ) : (
           <div className={styles.brand}>{branding}</div>

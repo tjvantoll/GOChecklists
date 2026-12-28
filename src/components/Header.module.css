@@ -62,7 +62,7 @@
 }
 
 .home:hover,
-.settings:hover {
+.action:hover {
   color: var(--site-blue);
 }
 
@@ -155,8 +155,13 @@
   outline-offset: -3px;
 }
 
-.settings {
+.actions {
   justify-self: end;
+  display: flex;
+  gap: 6px;
+}
+
+.action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -169,23 +174,36 @@
   font-weight: 650;
 }
 
-.settings:hover {
+.action:hover {
   background: #eaf0fe;
+}
+
+.action:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 @media (max-width: 760px) {
   .title {
     font-size: 1.25rem;
   }
+
+  .action span {
+    display: none;
+  }
+
+  .action {
+    padding-inline: 10px;
+  }
 }
 
 @media (max-width: 600px) {
   .checklistInner {
+    grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 8px;
   }
 
-  .checklistInner .brandText,
-  .settings span {
+  .checklistInner .brandText {
     display: none;
   }
 
@@ -196,10 +214,6 @@
   .home {
     gap: 3px;
     padding-right: 4px;
-  }
-
-  .settings {
-    padding-inline: 10px;
   }
 }
 
@@ -217,6 +231,20 @@
 
   .home {
     gap: 2px;
+  }
+}
+
+@media (max-width: 400px) {
+  .checklistInner {
+    gap: 4px;
+  }
+
+  .backIcon {
+    display: none;
+  }
+
+  .title {
+    font-size: 1.05rem;
   }
 }
 
