@@ -69,17 +69,17 @@ const checklistMetadata: Record<
   { name: string; description: (total: number) => string }
 > = {
   [DexModes.DEX]: {
-    name: "Pokémon GO Pokédex Checklist & Tracker",
+    name: "Pokémon GO Pokédex",
     description: (total) =>
       `Track ${total} released Pokémon species, check off your catches and find missing Pokémon. Free Pokémon GO Pokédex tracker with no account needed.`,
   },
   [DexModes.SHINY]: {
-    name: "Pokémon GO Shiny Checklist & Tracker",
+    name: "Pokémon GO Shiny Checklist",
     description: (total) =>
       `Track ${total} Pokémon with released shiny variants in Pokémon GO. Check off the shinies you've caught and see what's missing. Free, no account needed.`,
   },
   [DexModes.LUCKY]: {
-    name: "Pokémon GO Lucky Pokémon Checklist",
+    name: "Pokémon GO Lucky Checklist",
     description: (total) =>
       `Track ${total} released, trade-eligible Pokémon in Pokémon GO. Mark your lucky Pokémon and see which ones you still need. Free, no account needed.`,
   },
@@ -89,7 +89,7 @@ const checklistMetadata: Record<
       `Track all ${total} Unown forms (A–Z, ! and ?) in Pokémon GO. Check off your collection and save your progress on your device. Free, no account needed.`,
   },
   [DexModes.SHADOW]: {
-    name: "Pokémon GO Shadow Pokémon Checklist",
+    name: "Pokémon GO Shadow Checklist",
     description: (total) =>
       `Track ${total} Pokémon species with released Shadow variants in Pokémon GO. Check off your rescues and see what's missing. Free, no account needed.`,
   },
@@ -184,7 +184,7 @@ export function getChecklistHead(mode: string) {
   const { name, description: describe } = checklistMetadata[mode];
   const description = describe(mons.length);
   const url = `${siteUrl}/${mode}`;
-  const title = `${name} | ${siteName}`;
+  const title = `${siteName} – ${name}`;
   const dates = getContentDates();
   return getPageHead(url, title, description, {
     "@context": "https://schema.org",

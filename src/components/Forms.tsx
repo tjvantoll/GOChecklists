@@ -34,10 +34,16 @@ export default function Forms({ mon, forms, pageMode, confirmingClear, onToggle,
     dialog.showModal();
     initialFocusRef.current?.focus({ preventScroll: true });
     return () => {
-      dialog.close();
-      previousFocus?.focus({ preventScroll: true });
+      if (dialog.open) dialog.close();
+      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
     };
   }, []);
+
+  const closeDialog = (action: () => void) => {
+    // Let the browser restore native dialog focus before the checklist can reorder.
+    if (dialogRef.current?.open) dialogRef.current.close();
+    action();
+  };
 
   return (
     <dialog
@@ -47,12 +53,12 @@ export default function Forms({ mon, forms, pageMode, confirmingClear, onToggle,
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
       aria-modal="true"
-      onCancel={(event) => { event.preventDefault(); onClose(); }}
-      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
+      onCancel={(event) => { event.preventDefault(); closeDialog(onClose); }}
+      onClick={(event) => { if (event.target === event.currentTarget) closeDialog(onClose); }}
     >
       <header className={dialogStyles.dialogHeader}>
         <h2 id={titleId}>{confirmingClear ? `Uncheck ${mon.name}?` : `${mon.name} forms`}</h2>
-        <button ref={confirmingClear ? undefined : initialFocusRef} type="button" className={dialogStyles.closeButton} onClick={onClose} aria-label="Close forms">
+        <button ref={confirmingClear ? undefined : initialFocusRef} type="button" className={dialogStyles.closeButton} onClick={() => closeDialog(onClose)} aria-label="Close forms">
           <X size={21} aria-hidden="true" />
         </button>
       </header>
@@ -60,8 +66,8 @@ export default function Forms({ mon, forms, pageMode, confirmingClear, onToggle,
         <div className={dialogStyles.dataBody}>
           <p id={descriptionId}>This will also uncheck all {ownedIds.length} of your recorded {mon.name} forms.</p>
           <div className={styles.actions}>
-            <button ref={initialFocusRef} type="button" className={dialogStyles.secondary} onClick={onClose}>Cancel</button>
-            <button type="button" className={dialogStyles.primary} onClick={onClear}>Uncheck all</button>
+            <button ref={initialFocusRef} type="button" className={dialogStyles.secondary} onClick={() => closeDialog(onClose)}>Cancel</button>
+            <button type="button" className={dialogStyles.primary} onClick={() => closeDialog(onClear)}>Uncheck all</button>
           </div>
         </div>
       ) : (

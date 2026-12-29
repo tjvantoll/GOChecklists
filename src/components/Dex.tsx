@@ -44,6 +44,8 @@ export default function Dex({ pageMode }: DexProps) {
   const [loadedPageMode, setLoadedPageMode] = React.useState<string | null>(null);
   const [formDialog, setFormDialog] = React.useState<{ id: number; confirmingClear: boolean } | null>(null);
   const sortTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const listRef = React.useRef<HTMLDivElement>(null);
+  const closingSortPosition = React.useRef<{ left: number; top: number; focusIndex?: number } | null>(null);
   const isReady = loadedPageMode === pageMode;
   const activeMon = formDialog && isReady ? mons.find((mon): mon is Pokemon => "id" in mon && mon.id === formDialog.id) : undefined;
 
@@ -64,6 +66,21 @@ export default function Dex({ pageMode }: DexProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pageMode]);
 
+  React.useLayoutEffect(() => {
+    if (formDialog || !closingSortPosition.current) return;
+    const { left, top, focusIndex } = closingSortPosition.current;
+    closingSortPosition.current = null;
+
+    // The dialog's cleanup restores its opener. If that card moved, continue at its old position.
+    if (focusIndex !== undefined) {
+      const cards = listRef.current?.querySelectorAll<HTMLButtonElement>(`.${styles.speciesToggle}`);
+      cards?.[focusIndex]?.focus({ preventScroll: true });
+    }
+    if (window.scrollX !== left || window.scrollY !== top) {
+      window.scrollTo({ left, top, behavior: "instant" });
+    }
+  }, [formDialog, mons]);
+
   const sort = () => {
     const includeForms = settingsService.readIncludeFormsInCheckedSort();
     setMons((current) => pokemonService.sort([...current], getSortOrder(), pageMode, includeForms));
@@ -79,6 +96,11 @@ export default function Dex({ pageMode }: DexProps) {
     sortTimer.current = setTimeout(sort, 100);
   };
 
+  const openForms = (id: number, confirmingClear: boolean) => {
+    clearTimeout(sortTimer.current);
+    setFormDialog({ id, confirmingClear });
+  };
+
   const toggleOwned = (mon: Mon) => {
     if (showSettings || shareItems !== null || formDialog) {
       return;
@@ -87,7 +109,7 @@ export default function Dex({ pageMode }: DexProps) {
     if ("id" in mon) {
       const forms = pokemonService.getForms(mon.id, pageMode);
       if (forms.length > 1 && mon.owned && mon.ownedFormIds?.length) {
-        setFormDialog({ id: mon.id, confirmingClear: true });
+        openForms(mon.id, true);
         return;
       }
       if (forms.length === 1) {
@@ -112,8 +134,20 @@ export default function Dex({ pageMode }: DexProps) {
   };
 
   const closeForms = () => {
+    clearTimeout(sortTimer.current);
+    if (getSortOrder() === SortModes.CHECKED) {
+      const sorted = pokemonService.sort([...mons], SortModes.CHECKED, pageMode, settingsService.readIncludeFormsInCheckedSort());
+      if (sorted.some((mon, index) => mon !== mons[index])) {
+        const focusIndex = mons.findIndex((mon) => "id" in mon && mon.id === formDialog?.id);
+        closingSortPosition.current = {
+          left: window.scrollX,
+          top: window.scrollY,
+          focusIndex: focusIndex >= 0 && sorted[focusIndex] !== mons[focusIndex] ? focusIndex : undefined,
+        };
+        setMons(sorted);
+      }
+    }
     setFormDialog(null);
-    scheduleSort();
   };
 
   const clearForms = (mon: Pokemon) => {
@@ -151,7 +185,7 @@ export default function Dex({ pageMode }: DexProps) {
             aria-haspopup="dialog"
             onClick={(event) => {
               event.currentTarget.focus({ preventScroll: true });
-              setFormDialog({ id: mon.id, confirmingClear: false });
+              openForms(mon.id, false);
             }}
           >
             {recorded}/{forms.length} forms <ChevronDown size={13} aria-hidden="true" />
@@ -219,7 +253,7 @@ export default function Dex({ pageMode }: DexProps) {
           </div>
         </div>
 
-        <div hidden={!isReady}>
+        <div ref={listRef} hidden={!isReady}>
           {sortOrder === SortModes.ID ? buildPokedexSortedList() : buildList()}
         </div>
       </div>

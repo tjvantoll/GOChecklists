@@ -12,6 +12,7 @@
 }
 
 .monList {
+  overflow-anchor: none;
   padding: calc(var(--site-header-height) + var(--site-progress-height) + 0.5em)
     var(--site-safe-right) calc(0.5em + var(--site-safe-bottom)) var(--site-safe-left);
   margin: 0.25em;

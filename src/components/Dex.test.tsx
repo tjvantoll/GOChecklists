@@ -298,6 +298,37 @@ test("Forms are filtered by checklist and their selection is independently saved
   }
 });
 
+test("Closing forms applies Checked sorting immediately and keeps focus at the original card position", () => {
+  localStorage.setItem("dex", JSON.stringify([1, 19, "19:kanto", 25]));
+  localStorage.setItem("sortOrder-dex", SortModes.CHECKED);
+  localStorage.setItem("includeFormsInCheckedSort", "true");
+  try {
+    const { container } = render(<Dex pageMode={DexModes.DEX} />);
+    const species = () => Array.from(container.querySelectorAll<HTMLElement>(`.${styles.speciesToggle}`));
+    const rattata = screen.getByRole("button", { name: "Uncheck Rattata" });
+    const incompleteIndex = species().indexOf(rattata);
+
+    fireEvent.click(screen.getByRole("button", { name: "Rattata forms, 1 of 2 collected" }));
+    let dialog = screen.getByRole("dialog", { name: "Rattata forms" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Alola" }));
+    expect(species().indexOf(rattata)).toBe(incompleteIndex);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Close forms" }));
+    const completeIndex = species().indexOf(rattata);
+    expect(completeIndex).toBeGreaterThan(incompleteIndex);
+    expect(species()[incompleteIndex]).toHaveFocus();
+
+    fireEvent.click(screen.getByRole("button", { name: "Rattata forms, 2 of 2 collected" }));
+    dialog = screen.getByRole("dialog", { name: "Rattata forms" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Alola" }));
+    expect(species().indexOf(rattata)).toBe(completeIndex);
+    fireEvent(dialog, new Event("cancel", { cancelable: true }));
+    expect(species().indexOf(rattata)).toBe(incompleteIndex);
+    expect(species()[completeIndex]).toHaveFocus();
+  } finally {
+    localStorage.clear();
+  }
+});
+
 test("The global forms sorting setting updates Checked order and persists across checklists", async () => {
   localStorage.setItem("dex", JSON.stringify([19, "19:kanto"]));
   localStorage.setItem("shinies", JSON.stringify([19, "19:alola"]));

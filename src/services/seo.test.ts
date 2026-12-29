@@ -71,12 +71,21 @@ test("Every page has a unique search title and matching social metadata", () => 
   const pages = [getHomeHead(), ...modes.map(getChecklistHead)];
   const titles = pages.map((head) => {
     const title = head.meta.find((tag) => tag.title)?.title;
-    expect(title).toBeTruthy();
+    expect(title).toMatch(/^GOChecklists – /);
     expect(head.meta.find((tag) => tag.property === "og:title")?.content).toBe(title);
+    expect(head.meta.find((tag) => tag.name === "twitter:title")?.content).toBe(title);
     expect(head.meta.find((tag) => tag.property === "og:url")?.content).toBe(head.links[0].href);
     return title;
   });
   expect(new Set(titles).size).toBe(pages.length);
+  expect(titles).toEqual([
+    "GOChecklists – Free Checklists for Pokémon GO",
+    "GOChecklists – Pokémon GO Pokédex",
+    "GOChecklists – Pokémon GO Shiny Checklist",
+    "GOChecklists – Pokémon GO Lucky Checklist",
+    "GOChecklists – Pokémon GO Unown Checklist & Tracker",
+    "GOChecklists – Pokémon GO Shadow Checklist",
+  ]);
 });
 
 test("Page modification dates and the availability dataset's modification date are distinct", () => {
