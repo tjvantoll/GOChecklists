@@ -47,13 +47,6 @@ const vivillonPatterns = [
   "Sandstorm", "Savanna", "Sun", "Tundra",
 ];
 
-// Scatterbug and Spewpa carry their eventual Vivillon pattern without a distinct body sprite.
-function vivillonLine(id: number): PokemonForm[] {
-  return id === 666 ? namedForms(id, vivillonPatterns) : vivillonPatterns.map((name) =>
-    form(name.toLowerCase().replaceAll(" ", "-"), name, String(id)),
-  );
-}
-
 // GO release history, checked December 28, 2026:
 // https://bulbapedia.bulbagarden.net/wiki/Form_differences_in_Pokémon_GO
 // https://bulbapedia.bulbagarden.net/wiki/List_of_Shadow_Pokémon_in_Pokémon_GO
@@ -173,9 +166,7 @@ export const pokemonForms: Record<number, readonly PokemonForm[]> = {
     form("normal", "No Drive", "649", { luckyEligible: false }),
     ...namedForms(649, ["Shock", "Burn", "Chill", "Douse"], { luckyEligible: false }),
   ],
-  664: vivillonLine(664),
-  665: vivillonLine(665),
-  666: vivillonLine(666),
+  666: namedForms(666, vivillonPatterns),
   669: namedForms(669, ["Red", "Yellow", "Orange", "Blue", "White"]),
   670: namedForms(670, ["Red", "Yellow", "Orange", "Blue", "White"]),
   671: namedForms(671, ["Red", "Yellow", "Orange", "Blue", "White"]),
