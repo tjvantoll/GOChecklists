@@ -193,7 +193,6 @@ export const pokemonForms: Record<number, readonly PokemonForm[]> = {
   ],
   724: regional(724, "alola", "hisui"),
   741: [form("baile", "Baile", "741-baile"), form("pom-pom", "Pom-Pom", "741-pom-pom"), form("pau", "Pa'u", "741-pau"), form("sensu", "Sensu", "741-sensu")],
-  744: [form("normal", "Regular", "744"), form("dusk", "Dusk-capable", "744-own-tempo")],
   745: namedForms(745, ["Midday", "Midnight", "Dusk"]),
   // Green, yellow, red and blue debuted in the 2026 meteor showers.
   774: namedForms(774, ["Red", "Yellow", "Green", "Blue"], { shinyAvailable: false }),

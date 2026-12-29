@@ -45,7 +45,9 @@ test("Only historically released forms are included in each checklist", () => {
   for (const mode of [DexModes.DEX, DexModes.SHINY, DexModes.LUCKY, DexModes.SHADOW]) {
     expect(ids(664, mode)).toEqual([]);
     expect(ids(665, mode)).toEqual([]);
+    expect(ids(744, mode)).toEqual([]);
   }
+  expect(ids(745, DexModes.DEX)).toEqual(["midday", "midnight", "dusk"]);
   expect(ids(128, DexModes.DEX)).toHaveLength(4);
   expect(ids(718, DexModes.DEX)).toHaveLength(3);
   expect(ids(681, DexModes.DEX)).toHaveLength(0); // Only the Shield Forme is collectible.
