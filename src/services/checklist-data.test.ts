@@ -1,4 +1,5 @@
 import pokemonData from "../data/pokemon";
+import { pokemonForms } from "../data/forms";
 import { getChecklistData } from "./checklist-data";
 import DexModes from "./DexModes";
 import PokemonService from "./pokemon";
@@ -22,6 +23,9 @@ test.each(modes)("The public dataset matches the %s checklist", (key, mode, fiel
     expect(exported.map(({ id, name }) => ({ id, name }))).toEqual(
       mons.map((mon) => ({ id: "id" in mon ? mon.id : undefined, name: mon.name })),
     );
+    expect(dataset.forms.filter((form) => form[field]).map((form) => `${form.speciesId}:${form.id}`)).toEqual(
+      mons.flatMap((mon) => "id" in mon ? service.getForms(mon.id, mode).map((form) => `${mon.id}:${form.id}`) : []),
+    );
   } finally {
     localStorage.removeItem(storageKey);
   }
@@ -34,6 +38,8 @@ test("The export covers the source species and Unown forms without personal coll
   );
   expect(new Set(dataset.pokemon.map(({ id }) => id)).size).toBe(dataset.pokemon.length);
   expect(dataset.pokemon.every((pokemon) => !("owned" in pokemon))).toBe(true);
+  expect(dataset.forms).toHaveLength(Object.values(pokemonForms).flat().length);
+  expect(dataset.forms.every((form) => !("owned" in form))).toBe(true);
   expect(dataset.checklists.unown.forms).toEqual(
     service.getMons(DexModes.UNOWN, []).map((mon) => mon.name),
   );
@@ -42,14 +48,17 @@ test("The export covers the source species and Unown forms without personal coll
 
 test("The export preserves source and page dates and omits unknown dates", () => {
   const dataModified = "2026-01-01T10:00:00-05:00";
+  const formsDataModified = "2026-01-01T11:00:00-05:00";
   const unownDataModified = "2025-12-31T10:00:00-05:00";
   const pageModified = "2026-01-02T10:00:00-05:00";
   const dataset = JSON.parse(JSON.stringify(getChecklistData({
     dataModified,
+    formsDataModified,
     unownDataModified,
     pages: { "/dex": pageModified },
   })));
   expect(dataset.sources.pokemon.dateModified).toBe(dataModified);
+  expect(dataset.sources.forms.dateModified).toBe(formsDataModified);
   expect(dataset.sources.unown.dateModified).toBe(unownDataModified);
   expect(dataset.checklists.dex.dateModified).toBe(pageModified);
   expect(dataset.checklists.unown).not.toHaveProperty("dateModified");

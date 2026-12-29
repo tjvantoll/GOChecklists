@@ -332,7 +332,7 @@
 
 .navigationGrid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 15px;
   margin-top: 24px;
 }
@@ -359,11 +359,6 @@
 .navigationCard[data-checklist="lucky"] {
   --card-accent: #277b5c;
   --card-tint: #e4f5ec;
-}
-
-.navigationCard[data-checklist="unown"] {
-  --card-accent: #6760a7;
-  --card-tint: #efecfa;
 }
 
 .navigationCard[data-checklist="shadow"] {
@@ -570,7 +565,7 @@
   }
 
   .navigationGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -599,7 +594,6 @@
   }
 
   .navigationGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
   }
 }

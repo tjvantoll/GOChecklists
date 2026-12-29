@@ -27,7 +27,7 @@ test("The PWA keeps a stable identity and direct checklist shortcuts", () => {
   expect(manifest.scope).toBe("/");
   expect(manifest.display).toBe("standalone");
   expect(manifest.shortcuts.map((shortcut) => shortcut.url)).toEqual([
-    "/dex", "/shiny", "/lucky", "/unown", "/shadow",
+    "/dex", "/shiny", "/lucky", "/shadow",
   ]);
 });
 

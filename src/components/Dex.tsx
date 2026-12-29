@@ -1,4 +1,5 @@
 import React from "react";
+import { ChevronDown } from "lucide-react";
 import styles from "./Dex.module.css";
 
 import DexModes from "../services/DexModes";
@@ -11,6 +12,8 @@ import Header from "./Header";
 import Progressbar from "./Progressbar";
 import Settings from "./Settings";
 import Share from "./Share";
+import Forms from "./Forms";
+import type { PokemonForm } from "../data/forms";
 
 interface DexProps {
   pageMode: string;
@@ -33,46 +36,67 @@ export default function Dex({ pageMode }: DexProps) {
   const [groupedMons, setGroupedMons] = React.useState<Mon[][]>(() =>
     pokemonService.getGroupedMons(mons),
   );
-  const [owned, setOwned] = React.useState(0);
+  const owned = mons.filter((mon) => mon.owned).length;
   const [showSettings, setShowSettings] = React.useState(false);
   const [shareItems, setShareItems] = React.useState<Mon[] | null>(null);
   const [sortOrder, setSortOrder] = React.useState(DexModes.getDefaultSortOrder(pageMode));
+  const [includeFormsInCheckedSort, setIncludeFormsInCheckedSort] = React.useState(false);
   const [loadedPageMode, setLoadedPageMode] = React.useState<string | null>(null);
+  const [formDialog, setFormDialog] = React.useState<{ id: number; confirmingClear: boolean } | null>(null);
+  const sortTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const isReady = loadedPageMode === pageMode;
+  const activeMon = formDialog && isReady ? mons.find((mon): mon is Pokemon => "id" in mon && mon.id === formDialog.id) : undefined;
 
   React.useLayoutEffect(() => {
     // Restore browser-specific progress and sorting before painting the hydrated checklist.
     const mons = pokemonService.getMons(pageMode);
     const savedSortOrder = getSortOrder();
-    const sortedMons = pokemonService.sort(mons, savedSortOrder);
+    const includeForms = settingsService.readIncludeFormsInCheckedSort();
+    const sortedMons = pokemonService.sort(mons, savedSortOrder, pageMode, includeForms);
     setSortOrder(savedSortOrder);
+    setIncludeFormsInCheckedSort(includeForms);
     setMons(sortedMons);
     setGroupedMons(pokemonService.getGroupedMons(sortedMons));
-    setOwned(() => {
-      return mons.filter((mon) => mon.owned).length;
-    });
     setShareItems(null);
+    setFormDialog(null);
     setLoadedPageMode(pageMode);
+    return () => clearTimeout(sortTimer.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pageMode]);
 
   const sort = () => {
-    const sortedMons = pokemonService.sort(mons, getSortOrder());
-    setMons(sortedMons);
+    const includeForms = settingsService.readIncludeFormsInCheckedSort();
+    setMons((current) => pokemonService.sort([...current], getSortOrder(), pageMode, includeForms));
+  };
+
+  const saveCollection = () => {
+    setMons([...mons]);
+    pokemonService.save(mons, pageMode);
+  };
+
+  const scheduleSort = () => {
+    clearTimeout(sortTimer.current);
+    sortTimer.current = setTimeout(sort, 100);
   };
 
   const toggleOwned = (mon: Mon) => {
-    if (showSettings || shareItems !== null) {
+    if (showSettings || shareItems !== null || formDialog) {
       return;
     }
 
+    if ("id" in mon) {
+      const forms = pokemonService.getForms(mon.id, pageMode);
+      if (forms.length > 1 && mon.owned && mon.ownedFormIds?.length) {
+        setFormDialog({ id: mon.id, confirmingClear: true });
+        return;
+      }
+      if (forms.length === 1) {
+        mon.ownedFormIds = mon.owned ? [] : [forms[0].id];
+      }
+    }
     mon.owned = !mon.owned;
-    setOwned(mon.owned ? owned + 1 : owned - 1);
-    setMons([...mons]);
-    pokemonService.save(mons, pageMode);
-    setTimeout(() => {
-      sort();
-    }, 100);
+    saveCollection();
+    scheduleSort();
 
     // Remove focus from the clicked element to prevent scrolling
     if (document.activeElement instanceof HTMLElement) {
@@ -80,39 +104,59 @@ export default function Dex({ pageMode }: DexProps) {
     }
   };
 
-  const buildListItem = (mon: Mon) => {
-    const handleKeyDown = (event: React.KeyboardEvent) => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        toggleOwned(mon);
-      }
-    };
+  const toggleForm = (mon: Pokemon, form: PokemonForm) => {
+    const ids = mon.ownedFormIds ?? [];
+    mon.ownedFormIds = ids.includes(form.id) ? ids.filter((id) => id !== form.id) : [...ids, form.id];
+    mon.owned = mon.ownedFormIds.length > 0;
+    saveCollection();
+  };
 
+  const closeForms = () => {
+    setFormDialog(null);
+    scheduleSort();
+  };
+
+  const clearForms = (mon: Pokemon) => {
+    mon.ownedFormIds = [];
+    mon.owned = false;
+    saveCollection();
+    closeForms();
+  };
+
+  const buildListItem = (mon: Mon) => {
+    const forms = "id" in mon ? pokemonService.getForms(mon.id, pageMode) : [];
+    const recorded = "id" in mon ? forms.filter((form) => mon.ownedFormIds?.includes(form.id)).length : 0;
     return (
       <div
         key={(mon as Pokemon).id ?? mon.name}
-        className={`${styles.card} ${mon.owned ? styles.selected : ""} ${
-          pageMode === DexModes.SHADOW ? styles.shadowCard : ""
-        }`}
-        onClick={() => toggleOwned(mon)}
-        onKeyDown={handleKeyDown}
-        tabIndex={0}
-        role="button"
-        aria-label={`${mon.owned ? "Uncheck" : "Check"} ${mon.name}`}
-        aria-pressed={mon.owned}
+        className={`${styles.card} ${mon.owned ? styles.selected : ""}`}
       >
-        <span>{mon.name}</span>
-        <img
-          className={styles.checkbox}
-          src="/images/unchecked.png"
-          alt="Unselect"
-        />
-        <img
-          className={`${styles.checkbox} ${styles.checked}`}
-          src="/images/checked.png"
-          alt="Select"
-        />
-        <img className={styles.sprite} alt="" src={pokemonService.getImagePath(mon, pageMode)} />
+        <button
+          type="button"
+          className={`${styles.speciesToggle} ${pageMode === DexModes.SHADOW ? styles.shadowCard : ""}`}
+          onClick={(event) => { event.currentTarget.focus({ preventScroll: true }); toggleOwned(mon); }}
+          aria-label={`${mon.owned ? "Uncheck" : "Check"} ${mon.name}`}
+          aria-pressed={mon.owned}
+        >
+          <span>{mon.name}</span>
+          <img className={styles.checkbox} src="/images/unchecked.png" alt="" />
+          <img className={`${styles.checkbox} ${styles.checked}`} src="/images/checked.png" alt="" />
+          <img className={styles.sprite} alt="" src={pokemonService.getImagePath(mon, pageMode)} />
+        </button>
+        {"id" in mon && forms.length > 1 && (
+          <button
+            type="button"
+            className={styles.formsButton}
+            aria-label={`${mon.name} forms, ${recorded} of ${forms.length} collected`}
+            aria-haspopup="dialog"
+            onClick={(event) => {
+              event.currentTarget.focus({ preventScroll: true });
+              setFormDialog({ id: mon.id, confirmingClear: false });
+            }}
+          >
+            {recorded}/{forms.length} forms <ChevronDown size={13} aria-hidden="true" />
+          </button>
+        )}
       </div>
     );
   };
@@ -144,11 +188,16 @@ export default function Dex({ pageMode }: DexProps) {
   };
   const openShare = () => {
     const visibleMons = sortOrder === SortModes.ID ? groupedMons.flat() : mons;
-    setShareItems(visibleMons.filter((mon) => !mon.owned));
+    setShareItems([...visibleMons]);
   };
   const onSortOrderChange = (newSortOrder: string) => {
     setSortOrder(newSortOrder);
     settingsService.writeSortOrder(newSortOrder, pageMode);
+    sort();
+  };
+  const onIncludeFormsInCheckedSortChange = (value: boolean) => {
+    setIncludeFormsInCheckedSort(value);
+    settingsService.writeIncludeFormsInCheckedSort(value);
     sort();
   };
   const onVisibleChange = (newVisible: boolean) => {
@@ -181,9 +230,23 @@ export default function Dex({ pageMode }: DexProps) {
         onVisibleChange={onVisibleChange}
         sortOrder={sortOrder}
         onSortOrderChange={onSortOrderChange}
+        includeFormsInCheckedSort={includeFormsInCheckedSort}
+        onIncludeFormsInCheckedSortChange={onIncludeFormsInCheckedSortChange}
       />
       {isReady && shareItems !== null && (
         <Share pageMode={pageMode} mons={shareItems} onClose={() => setShareItems(null)} />
+      )}
+      {activeMon && formDialog && (
+        <Forms
+          key={`${pageMode}-${activeMon.id}-${formDialog.confirmingClear}`}
+          mon={activeMon}
+          forms={pokemonService.getForms(activeMon.id, pageMode)}
+          pageMode={pageMode}
+          confirmingClear={formDialog.confirmingClear}
+          onToggle={(form) => toggleForm(activeMon, form)}
+          onClear={() => clearForms(activeMon)}
+          onClose={closeForms}
+        />
       )}
     </React.Fragment>
   );

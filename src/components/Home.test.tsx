@@ -25,7 +25,7 @@ test("The prerendered homepage includes all checklist links and public totals", 
   const page = new DOMParser().parseFromString(html, "text/html");
   const links = Array.from(page.querySelectorAll("a[data-checklist]"));
   expect(links.map((link) => link.getAttribute("href"))).toEqual([
-    "/dex", "/shiny", "/lucky", "/unown", "/shadow",
+    "/dex", "/shiny", "/lucky", "/shadow",
   ]);
   for (const link of links) {
     const progress = link.querySelector("progress");
@@ -76,10 +76,10 @@ test("Displays saved collection progress for each checklist", () => {
 
   render(<Home />);
 
-  expect(screen.getByRole("progressbar", { name: "Pokédex progress" })).toHaveAttribute("value", "2");
+  expect(screen.getByRole("progressbar", { name: "Pokédex progress" })).toHaveAttribute("value", "3");
   expect(screen.getByRole("progressbar", { name: "ShinyDex progress" })).toHaveAttribute("value", "1");
   expect(screen.getByRole("progressbar", { name: "LuckyDex progress" })).toHaveAttribute("value", "1");
-  expect(screen.getByRole("progressbar", { name: "UnownDex progress" })).toHaveAttribute("value", "3");
+  expect(screen.queryByRole("progressbar", { name: "UnownDex progress" })).toBeNull();
   expect(screen.getByRole("progressbar", { name: "ShadowDex progress" })).toHaveAttribute("value", "2");
 });
 

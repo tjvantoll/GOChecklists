@@ -57,7 +57,6 @@
     { "name": "Pokédex", "url": "/dex" },
     { "name": "ShinyDex", "url": "/shiny" },
     { "name": "LuckyDex", "url": "/lucky" },
-    { "name": "UnownDex", "url": "/unown" },
     { "name": "ShadowDex", "url": "/shadow" }
   ],
   "screenshots": [

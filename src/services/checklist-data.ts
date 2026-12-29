@@ -1,8 +1,10 @@
 import pokemonData from "../data/pokemon.ts";
+import { pokemonForms } from "../data/forms.ts";
 import DexModes from "./DexModes.ts";
 import PokemonService from "./pokemon.ts";
 import {
   checklistDataUrl,
+  formsDataSourceUrl,
   pokemonDataSourceUrl,
   projectCreator,
   siteUrl,
@@ -37,19 +39,20 @@ export function getChecklistData(dates: ContentDates) {
   return {
     schemaVersion: 1,
     name: "GOChecklists Pokémon GO checklist data",
-    description: "Species-level release and trade eligibility data and Unown forms tracked by GOChecklists, an unofficial Pokémon GO collection tracker. Release status describes availability over the game's history. Current encounters and event lineups vary.",
+    description: "Species and collectible form release and eligibility data tracked by GOChecklists, an unofficial Pokémon GO collection tracker. Release status describes availability over the game's history. Current encounters and event lineups vary.",
     url: checklistDataUrl,
     creator: projectCreator,
     maintainer: projectCreator,
     sources: {
       pokemon: { url: pokemonDataSourceUrl, dateModified: dates.dataModified },
+      forms: { url: formsDataSourceUrl, dateModified: dates.formsDataModified },
       unown: { url: unownDataSourceUrl, dateModified: dates.unownDataModified },
     },
     checklists: {
       dex: checklist(DexModes.DEX, released.size),
       shiny: checklist(DexModes.SHINY, shinyReleased.size),
       lucky: checklist(DexModes.LUCKY, luckyEligible.size),
-      unown: { ...checklist(DexModes.UNOWN, unownForms.length), forms: unownForms },
+      unown: { ...checklist(DexModes.UNOWN, unownForms.length), forms: unownForms, deprecated: true },
       shadow: checklist(DexModes.SHADOW, shadowReleased.size),
     },
     pokemonFieldDescriptions: {
@@ -67,5 +70,14 @@ export function getChecklistData(dates: ContentDates) {
       luckyEligible: luckyEligible.has(id),
       shadowReleased: shadowReleased.has(id),
     })),
+    forms: Object.entries(pokemonForms).flatMap(([speciesId, forms]) => forms.map((form) => ({
+      speciesId: Number(speciesId),
+      id: form.id,
+      name: form.name,
+      released: true,
+      shinyReleased: form.shinyAvailable,
+      luckyEligible: form.luckyEligible,
+      shadowReleased: form.shadowAvailable,
+    }))),
   };
 }

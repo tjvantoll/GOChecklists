@@ -6007,6 +6007,7 @@ const pokemon: Pokemon[] = [
   {
     name: "Gimmighoul",
     id: 999,
+    sprite: "999-roaming",
     available: true,
     shinyAvailable: true,
   },

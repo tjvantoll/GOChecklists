@@ -8,7 +8,6 @@ import {
   ChevronRight,
   Clover,
   ListChecks,
-  Puzzle,
   ShieldCheck,
   Sparkles,
   Zap,
@@ -21,7 +20,7 @@ import Header from "./Header";
 import styles from "./Home.module.css";
 
 interface NavItem {
-  path: "/dex" | "/shiny" | "/lucky" | "/unown" | "/shadow";
+  path: "/dex" | "/shiny" | "/lucky" | "/shadow";
   mode: string;
   title: string;
   description: string;
@@ -58,14 +57,6 @@ const navigationItems: NavItem[] = [
     description: "See which lucky Pokémon you still need from trades.",
     icon: Clover,
     sprite: "/images/sprites/448.png",
-  },
-  {
-    path: "/unown",
-    mode: DexModes.UNOWN,
-    title: "UnownDex",
-    description: "Find all 28 letters and symbols of Unown.",
-    icon: Puzzle,
-    sprite: "/images/sprites/201-a.png",
   },
   {
     path: "/shadow",
@@ -214,7 +205,7 @@ export default function Home() {
         <section id="checklists" className={styles.checklists} aria-labelledby="checklists-heading">
           <div className={styles.sectionHeading}>
             <h2 id="checklists-heading">Choose your checklist</h2>
-            <p>Five ways to track your collection. Pick one to see your progress and start checking off Pokémon.</p>
+            <p>Four ways to track your collection. Pick one to see your progress and start checking off Pokémon.</p>
           </div>
           <div className={styles.navigationGrid}>
             {navigationItems.map((item) => {

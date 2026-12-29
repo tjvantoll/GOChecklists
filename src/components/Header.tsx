@@ -15,7 +15,6 @@ const checklistLinks = [
   { mode: DexModes.DEX, to: "/dex" },
   { mode: DexModes.SHINY, to: "/shiny" },
   { mode: DexModes.LUCKY, to: "/lucky" },
-  { mode: DexModes.UNOWN, to: "/unown" },
   { mode: DexModes.SHADOW, to: "/shadow" },
 ] as const;
 

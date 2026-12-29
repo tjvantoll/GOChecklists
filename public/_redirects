@@ -2,5 +2,5 @@
 /dex /dex.html 200
 /shiny /shiny.html 200
 /lucky /lucky.html 200
-/unown /unown.html 200
+/unown /dex 301
 /shadow /shadow.html 200

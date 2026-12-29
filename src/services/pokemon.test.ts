@@ -103,6 +103,41 @@ test("Checked based sorting", () => {
   expect((mons[1] as Pokemon).id).toBe(1);
 });
 
+test("Checked sorting can include missing forms using the current checklist's eligibility", () => {
+  const mons: Pokemon[] = [
+    { id: 1, name: "Bulbasaur", owned: true },
+    { id: 19, name: "Rattata", owned: true, ownedFormIds: ["kanto"] },
+    { id: 37, name: "Vulpix", owned: true },
+    { id: 52, name: "Meowth", owned: true, ownedFormIds: ["kanto"] },
+    { id: 77, name: "Ponyta", owned: false },
+  ];
+  const ids = (mode: string, includeForms: boolean) =>
+    pokemonService.sort([...mons], SortModes.CHECKED, mode, includeForms).map((mon) => (mon as Pokemon).id);
+
+  expect(ids(DexModes.DEX, false)).toEqual([77, 1, 19, 37, 52]);
+  expect(ids(DexModes.DEX, true)).toEqual([19, 37, 52, 77, 1]);
+  // Only Kanto Meowth is eligible in ShadowDex.
+  mons[3].ownedFormIds = undefined;
+  expect(ids(DexModes.SHADOW, true)).toEqual([19, 37, 77, 1, 52]);
+  mons[1].ownedFormIds = ["kanto", "alola"];
+  expect(ids(DexModes.DEX, true)).toEqual([37, 52, 77, 1, 19]);
+  expect(pokemonService.sort([...mons], SortModes.ID, DexModes.DEX, true).map((mon) => (mon as Pokemon).id)).toEqual([1, 19, 37, 52, 77]);
+});
+
+test("Previously recorded gender forms preserve species ownership without requiring form tracking", () => {
+  const species = [
+    { id: 449, name: "Hippopotas", shadow: true },
+    { id: 450, name: "Hippowdon", shadow: true },
+  ];
+  for (const mode of [DexModes.DEX, DexModes.SHINY, DexModes.LUCKY, DexModes.SHADOW]) {
+    const mons = pokemonService.filter(species, mode, ["449:female"]);
+    expect(mons[0].owned).toBe(true);
+    expect(mons[0].ownedFormIds).toBeUndefined();
+    expect(pokemonService.getForms(449, mode)).toEqual([]);
+    expect(pokemonService.sort(mons, SortModes.CHECKED, mode, true).map((mon) => (mon as Pokemon).id)).toEqual([450, 449]);
+  }
+});
+
 test("Unown checked sorting", () => {
   const unowns: Mon[] = [
     { name: "C", owned: true },
@@ -127,4 +162,22 @@ test("Grouping logic", () => {
 
   expect(groupedMons[0].map((m) => (m as Pokemon).id)).toEqual([1, 2, 3]);
   expect(groupedMons[1].map((m) => (m as Pokemon).id)).toEqual([4, 5, 6]);
+});
+
+test("Legacy Unown data migrates once and is included in new backups", () => {
+  localStorage.setItem("dex", JSON.stringify([1, 201, "201:a"]));
+  localStorage.setItem("unown", JSON.stringify(["A", "!", "?"]));
+  try {
+    const unown = pokemonService.getMons(DexModes.DEX).find((mon) => mon.name === "Unown") as Pokemon;
+    expect(unown.owned).toBe(true);
+    expect(unown.ownedFormIds).toEqual(["a", "exclamation", "question"]);
+    expect(localStorage.getItem("unown")).toBeNull();
+    expect(JSON.parse(pokemonService.exportAllData()).dex).toEqual([1, 201, "201:a", "201:exclamation", "201:question"]);
+    expect(pokemonService.importAllData(JSON.stringify({ unown: ["B"] }))).toBe(true);
+    expect(pokemonService.read(DexModes.DEX)).toEqual([1, 201, "201:b"]);
+    expect(pokemonService.importAllData(JSON.stringify({ dex: [4], unown: ["Z"] }))).toBe(true);
+    expect(pokemonService.read(DexModes.DEX)).toEqual([4, 201, "201:z"]);
+  } finally {
+    localStorage.clear();
+  }
 });

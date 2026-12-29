@@ -2,13 +2,34 @@ import DexModes from "./DexModes";
 import PokemonService from "./pokemon";
 import type { Mon } from "./pokemon";
 
+export interface ShareItem {
+  name: string;
+  imagePath: string;
+  formName?: string;
+}
+
+export function getShareItems(pageMode: string, mons: readonly Mon[], includeForms: boolean): ShareItem[] {
+  const service = new PokemonService();
+  return mons.flatMap((mon): ShareItem[] => {
+    const forms = includeForms && "id" in mon ? service.getForms(mon.id, pageMode) : [];
+    if ("id" in mon && forms.length > 1) {
+      return forms.filter((form) => !mon.ownedFormIds?.includes(form.id)).map((form) => ({
+        name: mon.name,
+        formName: form.name,
+        imagePath: service.getFormImagePath(form, pageMode),
+      }));
+    }
+    return mon.owned ? [] : [{ name: mon.name, imagePath: service.getImagePath(mon, pageMode) }];
+  });
+}
+
 export function getShareTitle(pageMode: string, count: number): string {
   return `${DexModes.getPageTitle(pageMode)} — ${count} missing`;
 }
 
-export function getShareText(pageMode: string, mons: readonly Mon[]): string {
-  const names = mons.map((mon) => mon.name).join(", ");
-  return `${getShareTitle(pageMode, mons.length)}\n\n${names || "Checklist complete!"}`;
+export function getShareText(pageMode: string, items: readonly ShareItem[]): string {
+  const names = items.map((item) => item.formName ? `${item.name} (${item.formName})` : item.name).join(", ");
+  return `${getShareTitle(pageMode, items.length)}\n\n${names || "Checklist complete!"}`;
 }
 
 function loadSprite(src: string, signal: AbortSignal): Promise<HTMLImageElement | null> {
@@ -33,7 +54,7 @@ function loadSprite(src: string, signal: AbortSignal): Promise<HTMLImageElement 
 
 export async function createShareImage(
   pageMode: string,
-  mons: readonly Mon[],
+  items: readonly ShareItem[],
   signal: AbortSignal,
 ): Promise<File> {
   const cellWidth = 120;
@@ -41,8 +62,8 @@ export async function createShareImage(
   const padding = 20;
   const headerHeight = 84;
   const footerHeight = 40;
-  const columns = Math.ceil(Math.sqrt(Math.max(1, mons.length)));
-  const rows = Math.max(1, Math.ceil(mons.length / columns));
+  const columns = Math.ceil(Math.sqrt(Math.max(1, items.length)));
+  const rows = Math.max(1, Math.ceil(items.length / columns));
   const width = Math.max(360, columns * cellWidth + padding * 2);
   const height = headerHeight + rows * cellHeight + footerHeight;
   // Keep large collections within common mobile canvas size limits.
@@ -64,26 +85,25 @@ export async function createShareImage(
     context.fillText(DexModes.getPageTitle(pageMode), width / 2, 30, width - padding * 2);
     context.fillStyle = "#54667d";
     context.font = "17px system-ui, sans-serif";
-    context.fillText(`${mons.length} missing`, width / 2, 59);
+    context.fillText(`${items.length} missing`, width / 2, 59);
 
-    if (mons.length === 0) {
+    if (items.length === 0) {
       context.fillText("Checklist complete!", width / 2, headerHeight + cellHeight / 2);
     }
 
-    const pokemonService = new PokemonService();
     const batchSize = 24;
 
     // Draw sprites in batches to keep memory and simultaneous requests bounded.
-    for (let start = 0; start < mons.length; start += batchSize) {
+    for (let start = 0; start < items.length; start += batchSize) {
       signal.throwIfAborted();
-      const batch = mons.slice(start, start + batchSize);
-      const sprites = await Promise.all(batch.map((mon) => loadSprite(pokemonService.getImagePath(mon, pageMode), signal)));
+      const batch = items.slice(start, start + batchSize);
+      const sprites = await Promise.all(batch.map((item) => loadSprite(item.imagePath, signal)));
       signal.throwIfAborted();
 
-      batch.forEach((mon, offset) => {
+      batch.forEach((item, offset) => {
         const index = start + offset;
         const row = Math.floor(index / columns);
-        const itemsInRow = Math.min(columns, mons.length - row * columns);
+        const itemsInRow = Math.min(columns, items.length - row * columns);
         const x = (width - itemsInRow * cellWidth) / 2 + index % columns * cellWidth;
         const y = headerHeight + row * cellHeight;
         const centerX = x + cellWidth / 2;
@@ -102,13 +122,19 @@ export async function createShareImage(
             context.shadowColor = "#a855f7";
             context.shadowBlur = 13;
           }
-          context.drawImage(sprite, centerX - 44, y + 2, 88, 88);
+          const spriteSize = item.formName ? 72 : 88;
+          context.drawImage(sprite, centerX - spriteSize / 2, y + 2, spriteSize, spriteSize);
           context.restore();
         }
 
         context.fillStyle = "#172c4b";
         context.font = "600 15px system-ui, sans-serif";
-        context.fillText(mon.name, centerX, y + 94, cellWidth - 14);
+        context.fillText(item.name, centerX, y + (item.formName ? 80 : 94), cellWidth - 14);
+        if (item.formName) {
+          context.fillStyle = "#54667d";
+          context.font = "13px system-ui, sans-serif";
+          context.fillText(item.formName, centerX, y + 97, cellWidth - 14);
+        }
       });
     }
 

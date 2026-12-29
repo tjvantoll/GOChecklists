@@ -3,7 +3,7 @@ const APP_CACHE = "gochecklists-app-__BUILD_VERSION__";
 const SPRITE_CACHE = "gochecklists-sprites-__SPRITE_VERSION__";
 const PRECACHE_URLS = __PRECACHE_URLS__;
 const precachedPaths = new Set(PRECACHE_URLS);
-const appRoutes = new Set(["/", "/dex", "/shiny", "/lucky", "/unown", "/shadow"]);
+const appRoutes = new Set(["/", "/dex", "/shiny", "/lucky", "/shadow"]);
 
 self.addEventListener("install", (event) => {
   // Make the complete app shell available before activating a new version.
@@ -78,7 +78,9 @@ self.addEventListener("fetch", (event) => {
   const route = url.pathname.replace(/\/$/, "") || "/";
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
 
-  if (request.mode === "navigate" && appRoutes.has(route)) {
+  if (request.mode === "navigate" && route === "/unown") {
+    event.respondWith(Response.redirect(new URL("/dex", url).href, 301));
+  } else if (request.mode === "navigate" && appRoutes.has(route)) {
     // Keep the HTML and its hashed JavaScript assets on the same app version.
     event.respondWith((async () => {
       const page = await caches.match(route, { cacheName: APP_CACHE });

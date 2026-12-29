@@ -8,6 +8,8 @@ const defaultProps = {
   onVisibleChange: () => {},
   sortOrder: "1",
   onSortOrderChange: () => {},
+  includeFormsInCheckedSort: false,
+  onIncludeFormsInCheckedSortChange: () => {},
 };
 
 beforeAll(() => {

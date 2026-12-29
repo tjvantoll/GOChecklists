@@ -76,12 +76,12 @@ test("Content dates follow meaningful commits and omit unverifiable history", ()
     expect(dates.unownDataModified).toBe(first);
     expect(dates.pages["/"]).toBe(data);
     expect(dates.pages["/shiny"]).toBe(data);
-    expect(dates.pages["/unown"]).toBe(metadata);
+    expect(dates.pages["/unown"]).toBeUndefined();
 
     write("src/data/pokemon.ts", "uncommitted dataset");
     expect(getContentDates(repo).dataModified).toBeUndefined();
     expect(getContentDates(repo).pages["/shiny"]).toBeUndefined();
-    expect(getContentDates(repo).pages["/unown"]).toBe(metadata);
+    expect(getContentDates(repo).pages["/unown"]).toBeUndefined();
 
     const shallow = join(directory, "shallow");
     git("clone", "--no-local", "--depth=1", repo, shallow);

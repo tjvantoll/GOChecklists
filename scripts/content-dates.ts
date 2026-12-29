@@ -4,9 +4,10 @@ import { publicRoutes } from "../src/services/site.ts";
 import type { ContentDates } from "../src/services/site.ts";
 
 const dataPath = "src/data/pokemon.ts";
+const formsDataPath = "src/data/forms.ts";
 
 // Only source files that contribute to the public content or its metadata
-// should influence page freshness. Unown uses its own list in pokemon.ts.
+// should influence page freshness. The legacy Unown source is retained for API consumers.
 const sharedContent = [
   "src/routes/__root.tsx",
   "src/components/Header.tsx",
@@ -78,6 +79,7 @@ export function getContentDates(cwd = process.cwd()): ContentDates {
   }
 
   dates.dataModified = latestDate([dataPath]);
+  dates.formsDataModified = latestDate([formsDataPath]);
   dates.unownDataModified = latestDate(["src/services/pokemon.ts"]);
   for (const route of publicRoutes) {
     const pageContent =
@@ -88,11 +90,11 @@ export function getContentDates(cwd = process.cwd()): ContentDates {
             "src/components/Dex.tsx",
             "src/components/Progressbar.tsx",
           ];
-    const dataContent = route === "/unown" ? [] : [dataPath];
     dates.pages[route] = latestDate([
       ...sharedContent,
       ...pageContent,
-      ...dataContent,
+      dataPath,
+      formsDataPath,
     ]);
   }
   return dates;

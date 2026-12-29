@@ -7,6 +7,14 @@ export default class SettingsService {
     localStorage.setItem(this.getSortOrderKey(pageMode), sortOrder);
   }
 
+  readIncludeFormsInCheckedSort(): boolean {
+    return typeof localStorage !== "undefined" && localStorage.getItem("includeFormsInCheckedSort") === "true";
+  }
+
+  writeIncludeFormsInCheckedSort(value: boolean): void {
+    localStorage.setItem("includeFormsInCheckedSort", String(value));
+  }
+
   getSortOrderKey(pageMode: string): string {
     return `sortOrder-${pageMode}`;
   }

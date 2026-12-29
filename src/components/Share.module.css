@@ -1,3 +1,65 @@
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+.options .includeForms {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.95rem;
+  font-weight: 650;
+  color: var(--site-ink);
+  cursor: pointer;
+}
+
+.includeForms input {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1px solid #9aaac0;
+  border-radius: 5px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.includeForms input:checked {
+  border-color: var(--site-blue);
+  background: var(--site-blue);
+}
+
+.includeForms input:checked::before {
+  content: "";
+  width: 5px;
+  height: 9px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+
+.includeForms input:focus-visible {
+  outline: 3px solid #4679ec;
+  outline-offset: 3px;
+}
+
+@media (forced-colors: active) {
+  .includeForms input {
+    appearance: auto;
+  }
+  .includeForms input:checked::before {
+    content: none;
+  }
+}
+
 .formats {
   display: flex;
   gap: 4px;

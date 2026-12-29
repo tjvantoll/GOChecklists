@@ -11,6 +11,8 @@ interface SettingsProps {
   onVisibleChange: (visible: boolean) => void;
   sortOrder: string;
   onSortOrderChange: (sortOrder: string) => void;
+  includeFormsInCheckedSort: boolean;
+  onIncludeFormsInCheckedSortChange: (value: boolean) => void;
   pageMode: string;
 }
 
@@ -24,6 +26,8 @@ export default function Settings({
   onVisibleChange,
   sortOrder,
   onSortOrderChange,
+  includeFormsInCheckedSort,
+  onIncludeFormsInCheckedSortChange,
   pageMode,
 }: SettingsProps) {
   const [showDataManagement, setShowDataManagement] = useState(false);
@@ -210,6 +214,23 @@ export default function Settings({
               <option value={SortModes.NAME}>Name</option>
               <option value={SortModes.CHECKED}>Checked</option>
             </select>
+          </div>
+          <div className={styles.sortRow}>
+            <div className={styles.menuText}>
+              <label htmlFor={`${id}-include-forms`}>Include forms when sorting by Checked</label>
+              <p id={`${id}-include-forms-description`} className={styles.rowDescription}>
+                Keep Pokémon with missing forms alongside unchecked Pokémon in all checklists.
+              </p>
+            </div>
+            <input
+              id={`${id}-include-forms`}
+              className={styles.sortSwitch}
+              type="checkbox"
+              role="switch"
+              checked={includeFormsInCheckedSort}
+              onChange={(event) => onIncludeFormsInCheckedSortChange(event.target.checked)}
+              aria-describedby={`${id}-include-forms-description`}
+            />
           </div>
           <button
             ref={dataButtonRef}

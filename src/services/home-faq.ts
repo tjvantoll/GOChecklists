@@ -2,12 +2,12 @@ export const homeFaq = [
   {
     id: "faq-track-collection",
     question: "How do I track my Pokémon GO collection?",
-    answer: "Choose one of the five free checklists on GOChecklists and tap each Pokémon you've collected to check it off. You can track released species, shiny Pokémon, lucky Pokémon, Unown forms, and Shadow Pokémon. Your progress is saved on your device automatically.",
+    answer: "Choose one of the four free checklists on GOChecklists and tap each Pokémon you've collected to check it off. You can track released species, shiny Pokémon, lucky Pokémon, and Shadow Pokémon. Tap the forms indicator to record individual forms where available. Your progress is saved on your device automatically.",
   },
   {
     id: "faq-offline",
     question: "Can I use GOChecklists offline?",
-    answer: "Yes. After GOChecklists finishes loading during an online visit, you can use all five checklists offline and continue saving your progress. You can also install the app using your browser's install option or Add to Home Screen on iOS. Pokémon images are cached as you view them.",
+    answer: "Yes. After GOChecklists finishes loading during an online visit, you can use all four checklists offline and continue saving your progress. You can also install the app using your browser's install option or Add to Home Screen on iOS. Pokémon images are cached as you view them.",
   },
   {
     id: "faq-transfer-collection",

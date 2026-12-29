@@ -43,7 +43,7 @@ function getDataSource(dates: ContentDates, mode?: string) {
 const siteName = "GOChecklists";
 const homeTitle = "GOChecklists – Free Checklists for Pokémon GO";
 const homeDescription =
-  "Track your Pokémon GO collection with free Pokédex, shiny, lucky, Unown and Shadow Pokémon checklists. No account needed. Progress is saved on your device.";
+  "Track your Pokémon GO collection with free Pokédex, shiny, lucky and Shadow Pokémon checklists. No account needed. Progress is saved on your device.";
 const socialImage = `${siteUrl}/images/pwa/home-wide.png`;
 const socialImageAlt =
   "GOChecklists homepage with an interactive Pokémon checklist demo";
@@ -148,7 +148,7 @@ export function getHomeHead() {
           "Requires JavaScript for interactive collection tracking",
         isAccessibleForFree: true,
         offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
-        featureList: Object.values(checklistMetadata).map(({ name }) => name),
+        featureList: Object.entries(checklistMetadata).filter(([mode]) => mode !== DexModes.UNOWN).map(([, { name }]) => name),
       },
       {
         "@type": "WebPage",

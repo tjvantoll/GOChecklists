@@ -2,16 +2,20 @@ import DexModes from "./DexModes.ts";
 import SortModes from "./SortModes.ts";
 
 import pokemonData from "../data/pokemon.ts";
+import { pokemonForms, unownLetters } from "../data/forms.ts";
+import type { PokemonForm } from "../data/forms.ts";
 
 export interface Pokemon {
   name: string;
   id: number;
+  sprite?: string;
   shinyAvailable?: boolean;
   available?: boolean;
   tradable?: boolean;
   shadow?: boolean;
   gender?: string;
   owned?: boolean;
+  ownedFormIds?: string[];
 }
 
 export interface UnownMon {
@@ -21,7 +25,15 @@ export interface UnownMon {
 
 export type Mon = Pokemon | UnownMon;
 
-const UNOWN_VALUES = "ABCDEFGHIJKLMNOPQRSTUVWXYZ!?";
+type CollectionEntry = number | string;
+
+const collectionModes = [DexModes.DEX, DexModes.SHINY, DexModes.LUCKY, DexModes.SHADOW];
+
+function addLegacyUnown(owned: CollectionEntry[], letters: unknown[]): CollectionEntry[] {
+  const forms = pokemonForms[201].filter((form) => letters.includes(form.name));
+  if (!forms.length) return owned;
+  return [...new Set([...owned, 201, ...forms.map((form) => `201:${form.id}`)])];
+}
 
 export default class PokemonService {
   getPageMode(): string {
@@ -40,7 +52,27 @@ export default class PokemonService {
       const name = mon.name === "?" ? "question" : mon.name.toLowerCase();
       return `/images/${basePath}/201-${name}.png`;
     }
-    return `/images/${basePath}/${(mon as Pokemon).id}.png`;
+    const pokemon = mon as Pokemon;
+    const forms = this.getForms(pokemon.id, pageMode);
+    if (forms.length === 1) return this.getFormImagePath(forms[0], pageMode);
+    return `/images/${basePath}/${pokemon.sprite ?? pokemon.id}.png`;
+  }
+
+  getForms(id: number, pageMode: string): readonly PokemonForm[] {
+    return (pokemonForms[id] ?? []).filter((form) => {
+      switch (pageMode) {
+        case DexModes.DEX: return true;
+        case DexModes.SHINY: return form.shinyAvailable;
+        case DexModes.LUCKY: return form.luckyEligible;
+        case DexModes.SHADOW: return form.shadowAvailable;
+        default: return false;
+      }
+    });
+  }
+
+  getFormImagePath(form: PokemonForm, pageMode: string): string {
+    const shiny = pageMode === DexModes.SHINY;
+    return `/images/${shiny ? "shiny-sprites" : "sprites"}/${shiny ? form.shinySprite ?? form.sprite : form.sprite}.png`;
   }
 
   filter(allMons: Pokemon[], pageMode: string, ownedMons = this.read(pageMode) || []): Pokemon[] {
@@ -59,16 +91,31 @@ export default class PokemonService {
       }
     });
 
-    return availableMons.map((mon) => ({
-      ...mon,
-      owned: ownedMons.includes(mon.id),
-    }));
+    const ownedFormIds = new Map<number, string[]>();
+    for (const value of ownedMons) {
+      if (typeof value !== "string") continue;
+      const [species, formId] = value.split(":");
+      if (!formId) continue;
+      const id = Number(species);
+      const forms = ownedFormIds.get(id) ?? [];
+      if (!forms.includes(formId)) forms.push(formId);
+      ownedFormIds.set(id, forms);
+    }
+    return availableMons.map((mon) => {
+      const forms = ownedFormIds.get(mon.id);
+      const trackedForms = forms?.filter((id) => pokemonForms[mon.id]?.some((form) => form.id === id));
+      return {
+        ...mon,
+        owned: ownedMons.includes(mon.id) || !!forms?.length,
+        ...(trackedForms?.length ? { ownedFormIds: trackedForms } : {}),
+      };
+    });
   }
 
   filterUnown(ownedMons = this.read(DexModes.UNOWN) || []): UnownMon[] {
     const unownToReturn: UnownMon[] = [];
 
-    Array.from(UNOWN_VALUES).forEach((unown) => {
+    Array.from(unownLetters).forEach((unown) => {
       unownToReturn.push({
         name: unown,
         owned: ownedMons.includes(unown),
@@ -80,6 +127,7 @@ export default class PokemonService {
 
   read(pageMode: string): (number | string)[] | null {
     if (typeof localStorage === "undefined") return null;
+    if (pageMode === DexModes.DEX) this.migrateUnown();
     const key = DexModes.getSaveKey(pageMode);
     const mons = localStorage.getItem(key);
     return JSON.parse(mons ?? "null");
@@ -88,23 +136,37 @@ export default class PokemonService {
   save(data: Mon[], pageMode: string): void {
     const key = DexModes.getSaveKey(pageMode);
     const owned = data.filter((mon) => mon.owned);
-    const valuesToSave = owned.map((mon) =>
-      pageMode === DexModes.UNOWN ? mon.name : (mon as Pokemon).id,
+    const valuesToSave = owned.flatMap<CollectionEntry>((mon) =>
+      "id" in mon
+        ? [mon.id, ...(mon.ownedFormIds ?? []).map((id) => `${mon.id}:${id}`)]
+        : [mon.name],
     );
     localStorage.setItem(key, JSON.stringify(valuesToSave));
   }
 
+  private migrateUnown(): void {
+    const legacy = localStorage.getItem("unown");
+    if (legacy === null) return;
+    let letters: unknown;
+    try {
+      letters = JSON.parse(legacy);
+    } catch {
+      // Keep unreadable legacy data for recovery without blocking the Pokédex.
+      return;
+    }
+    if (!Array.isArray(letters)) return;
+    const dexKey = DexModes.getSaveKey(DexModes.DEX);
+    const owned: CollectionEntry[] = JSON.parse(localStorage.getItem(dexKey) ?? "[]") ?? [];
+    const migrated = addLegacyUnown(owned, letters);
+    if (migrated !== owned) localStorage.setItem(dexKey, JSON.stringify(migrated));
+    // Remove the old key only after the new collection has been persisted.
+    localStorage.removeItem("unown");
+  }
+
   exportAllData(): string {
     const allData: Record<string, unknown> = {};
-    const modes = [
-      DexModes.DEX,
-      DexModes.SHINY,
-      DexModes.LUCKY,
-      DexModes.UNOWN,
-      DexModes.SHADOW,
-    ];
-
-    modes.forEach((mode) => {
+    this.migrateUnown();
+    collectionModes.forEach((mode) => {
       const key = DexModes.getSaveKey(mode);
       const data = localStorage.getItem(key);
       if (data) {
@@ -117,21 +179,30 @@ export default class PokemonService {
 
   importAllData(dataString: string): boolean {
     try {
-      const data = JSON.parse(dataString) as Record<string, unknown>;
-      const modes = [
-        DexModes.DEX,
-        DexModes.SHINY,
-        DexModes.LUCKY,
-        DexModes.UNOWN,
-        DexModes.SHADOW,
-      ];
-
-      modes.forEach((mode) => {
-        const key = DexModes.getSaveKey(mode);
-        if (data[key]) {
-          localStorage.setItem(key, JSON.stringify(data[key]));
+      const data = JSON.parse(dataString) as Record<string, CollectionEntry[]>;
+      if (!data || typeof data !== "object" || Array.isArray(data)) return false;
+      const keys = [...collectionModes.map(DexModes.getSaveKey), "unown"];
+      for (const key of keys) {
+        if (key in data && (!Array.isArray(data[key]) || data[key].some((value) => typeof value !== "string" && typeof value !== "number"))) return false;
+      }
+      this.migrateUnown();
+      const dexKey = DexModes.getSaveKey(DexModes.DEX);
+      if (data.unown) {
+        let owned = data[dexKey];
+        if (!owned) {
+          // A standalone UnownDex backup replaces only the migrated Unown forms.
+          const current = this.read(DexModes.DEX) ?? [];
+          const hadForms = current.some((entry) => typeof entry === "string" && entry.startsWith("201:"));
+          owned = current.filter((entry) =>
+            !(typeof entry === "string" && entry.startsWith("201:")) && !(entry === 201 && hadForms),
+          );
         }
-      });
+        data[dexKey] = addLegacyUnown(owned, data.unown);
+      }
+      for (const mode of collectionModes) {
+        const key = DexModes.getSaveKey(mode);
+        if (data[key]) localStorage.setItem(key, JSON.stringify(data[key]));
+      }
 
       return true;
     } catch (error) {
@@ -140,9 +211,16 @@ export default class PokemonService {
     }
   }
 
-  sort(mons: Mon[], sortOrder: string): Mon[] {
+  sort(mons: Mon[], sortOrder: string, pageMode = DexModes.DEX, includeForms = false): Mon[] {
     const idBasedSort = (a: Mon, b: Mon): number => {
       return (a as Pokemon).id > (b as Pokemon).id ? 1 : -1;
+    };
+
+    const isComplete = (mon: Mon): boolean => {
+      if (!mon.owned) return false;
+      if (!includeForms || !("id" in mon)) return true;
+      const forms = this.getForms(mon.id, pageMode);
+      return forms.length <= 1 || forms.every((form) => mon.ownedFormIds?.includes(form.id));
     };
 
     return mons.sort((a, b) => {
@@ -155,7 +233,9 @@ export default class PokemonService {
       }
 
       // Checked sort
-      if ((a.owned && b.owned) || (!a.owned && !b.owned)) {
+      const aComplete = isComplete(a);
+      const bComplete = isComplete(b);
+      if (aComplete === bComplete) {
         // Sort Unowns by name
         if (a.name.length === 1) {
           return a.name > b.name ? 1 : -1;
@@ -164,7 +244,7 @@ export default class PokemonService {
         }
       }
 
-      if (a.owned && !b.owned) {
+      if (aComplete) {
         return 1;
       }
       return -1;

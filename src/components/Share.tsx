@@ -1,17 +1,20 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ClipboardCopy, Download, Image as ImageIcon, Share2, Text, X } from "lucide-react";
 import DexModes from "../services/DexModes";
 import type { Mon } from "../services/pokemon";
-import { createShareImage, getShareText, getShareTitle } from "../services/share";
+import { createShareImage, getShareItems, getShareText, getShareTitle } from "../services/share";
+import type { ShareItem } from "../services/share";
 import dialogStyles from "./Settings.module.css";
 import styles from "./Share.module.css";
 
 interface ShareContentProps {
   pageMode: string;
-  mons: readonly Mon[];
+  items: readonly ShareItem[];
 }
 
-interface ShareProps extends ShareContentProps {
+interface ShareProps {
+  pageMode: string;
+  mons: readonly Mon[];
   onClose: () => void;
 }
 
@@ -37,8 +40,8 @@ async function shareNatively(data: ShareData, onError: () => void) {
   }
 }
 
-function TextShare({ pageMode, mons }: ShareContentProps) {
-  const text = getShareText(pageMode, mons);
+function TextShare({ pageMode, items }: ShareContentProps) {
+  const text = getShareText(pageMode, items);
   const canShareText = typeof navigator.share === "function";
   const textRef = useRef<HTMLTextAreaElement>(null);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
@@ -65,7 +68,7 @@ function TextShare({ pageMode, mons }: ShareContentProps) {
 
   function shareText() {
     setFeedback(null);
-    void shareNatively({ title: getShareTitle(pageMode, mons.length), text }, () => {
+    void shareNatively({ title: getShareTitle(pageMode, items.length), text }, () => {
       setFeedback({ message: "Couldn’t share the text. Try copying it instead.", error: true });
     });
   }
@@ -100,7 +103,7 @@ interface ShareImage {
   url: string;
 }
 
-function ImageShare({ pageMode, mons }: ShareContentProps) {
+function ImageShare({ pageMode, items }: ShareContentProps) {
   const [image, setImage] = useState<ShareImage | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -112,7 +115,7 @@ function ImageShare({ pageMode, mons }: ShareContentProps) {
     setFailed(false);
     setImage(null);
 
-    void createShareImage(pageMode, mons, controller.signal).then((file) => {
+    void createShareImage(pageMode, items, controller.signal).then((file) => {
       if (controller.signal.aborted) return;
       url = URL.createObjectURL(file);
       setImage({ file, url });
@@ -124,7 +127,7 @@ function ImageShare({ pageMode, mons }: ShareContentProps) {
       controller.abort();
       if (url) URL.revokeObjectURL(url);
     };
-  }, [pageMode, mons, attempt]);
+  }, [pageMode, items, attempt]);
 
   if (failed) {
     return (
@@ -154,7 +157,7 @@ function ImageShare({ pageMode, mons }: ShareContentProps) {
   return (
     <>
       <div className={styles.imagePreview}>
-        <img src={image.url} alt={getShareTitle(pageMode, mons.length)} />
+        <img src={image.url} alt={getShareTitle(pageMode, items.length)} />
       </div>
       <div className={styles.actions}>
         {canShareImage && (
@@ -173,6 +176,8 @@ function ImageShare({ pageMode, mons }: ShareContentProps) {
 
 export default function Share({ pageMode, mons, onClose }: ShareProps) {
   const [format, setFormat] = useState<"text" | "image">("text");
+  const [includeForms, setIncludeForms] = useState(false);
+  const items = useMemo(() => getShareItems(pageMode, mons, includeForms), [pageMode, mons, includeForms]);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const id = useId();
@@ -208,7 +213,15 @@ export default function Share({ pageMode, mons, onClose }: ShareProps) {
         </button>
       </header>
       <div className={dialogStyles.dataBody}>
-        <p>{mons.length} unchecked {mons.length === 1 ? "item" : "items"}</p>
+        <div className={styles.options}>
+          <p aria-live="polite">{items.length} {includeForms ? "missing" : "unchecked"} {items.length === 1 ? "item" : "items"}</p>
+          {pageMode !== DexModes.UNOWN && (
+            <label className={styles.includeForms}>
+              <input type="checkbox" checked={includeForms} onChange={(event) => setIncludeForms(event.currentTarget.checked)} />
+              Include forms
+            </label>
+          )}
+        </div>
         <div className={styles.formats} role="group" aria-label="Share format">
           <button type="button" aria-pressed={format === "text"} onClick={() => setFormat("text")}>
             <Text size={18} aria-hidden="true" /> Text
@@ -217,7 +230,7 @@ export default function Share({ pageMode, mons, onClose }: ShareProps) {
             <ImageIcon size={18} aria-hidden="true" /> Image
           </button>
         </div>
-        {format === "text" ? <TextShare pageMode={pageMode} mons={mons} /> : <ImageShare pageMode={pageMode} mons={mons} />}
+        {format === "text" ? <TextShare key={String(includeForms)} pageMode={pageMode} items={items} /> : <ImageShare key={String(includeForms)} pageMode={pageMode} items={items} />}
       </div>
     </dialog>
   );
