@@ -64,8 +64,9 @@ test("The export preserves source and page dates and omits unknown dates", () =>
   expect(dataset.checklists.unown).not.toHaveProperty("dateModified");
 });
 
-test("The public dataset includes the creator and maintainer's public identity", () => {
-  const { creator, maintainer } = getChecklistData({ pages: {} });
+test("The public dataset includes its license and the creator and maintainer's public identity", () => {
+  const { license, creator, maintainer } = getChecklistData({ pages: {} });
+  expect(license).toBe("https://creativecommons.org/publicdomain/zero/1.0/");
   expect(creator).toEqual({
     id: "https://www.tjvantoll.com/#person",
     name: "TJ VanToll",

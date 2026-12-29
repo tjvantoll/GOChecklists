@@ -23,11 +23,14 @@ The [form catalogue](src/data/forms.ts) is maintained using historical release i
 
 The [GOChecklists JSON dataset](https://gochecklists.app/data/checklists.json) provides machine-readable Pokémon GO checklist data generated from the same [Pokémon species data](src/data/pokemon.ts) and [form data](src/data/forms.ts) used by the app. It is updated automatically with each production build and is publicly accessible without an account.
 
+GOChecklists dedicates its original checklist data contributions to the public domain under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/). Anyone may copy, modify, and redistribute those contributions for any purpose without attribution. Third-party Pokémon names, trademarks, and artwork remain subject to their respective owners' rights.
+
 - `pokemon` contains species names, National Pokédex numbers, and boolean flags for released species (`released`), shiny releases (`shinyReleased`), lucky eligibility (`luckyEligible`), and Shadow releases (`shadowReleased`).
 - `forms` contains released collectible forms with stable `speciesId` and `id` identifiers, display names, and the same availability flags. Lucky eligibility includes forms obtainable by changing or fusing a lucky Pokémon.
 - `checklists` contains the URL, name, total, and modification date for each checklist. The legacy `checklists.unown` entry is deprecated and retained for dataset consumers.
 - `sources` identifies the source files and their Git-derived modification dates.
 - `creator` and `maintainer` identify [TJ VanToll](https://www.tjvantoll.com/), who created and maintains GOChecklists and its checklist dataset.
+- `license` links to the CC0 public domain dedication for the checklist data.
 - `schemaVersion` identifies the JSON format version. Modification dates are included when they can be verified from Git history.
 
 The availability flags describe releases throughout Pokémon GO's history. Current encounters, events, and Team GO Rocket lineups vary.

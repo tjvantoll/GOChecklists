@@ -29,6 +29,7 @@ test.each(modes)("The %s metadata describes the complete public checklist", (mod
       publisher: person,
       isBasedOn: {
         "@type": "Dataset",
+        license: "https://creativecommons.org/publicdomain/zero/1.0/",
         creator: personReference,
         maintainer: personReference,
         distribution: {
@@ -63,7 +64,11 @@ test("The homepage identifies the same person as site publisher and app and data
   const webPage = graph.find((entry: { "@type": string }) => entry["@type"] === "WebPage");
   expect(webPage).toMatchObject({
     publisher: personReference,
-    isBasedOn: { creator: personReference, maintainer: personReference },
+    isBasedOn: {
+      license: "https://creativecommons.org/publicdomain/zero/1.0/",
+      creator: personReference,
+      maintainer: personReference,
+    },
   });
 });
 

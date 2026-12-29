@@ -3,6 +3,7 @@ import { pokemonForms } from "../data/forms.ts";
 import DexModes from "./DexModes.ts";
 import PokemonService from "./pokemon.ts";
 import {
+  checklistDataLicense,
   checklistDataUrl,
   formsDataSourceUrl,
   pokemonDataSourceUrl,
@@ -41,6 +42,7 @@ export function getChecklistData(dates: ContentDates) {
     name: "GOChecklists Pokémon GO checklist data",
     description: "Species and collectible form release and eligibility data tracked by GOChecklists, an unofficial Pokémon GO collection tracker. Release status describes availability over the game's history. Current encounters and event lineups vary.",
     url: checklistDataUrl,
+    license: checklistDataLicense,
     creator: projectCreator,
     maintainer: projectCreator,
     sources: {

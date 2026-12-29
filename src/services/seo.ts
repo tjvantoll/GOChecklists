@@ -1,7 +1,7 @@
 import DexModes from "./DexModes";
 import { homeFaq } from "./home-faq";
 import PokemonService from "./pokemon";
-import { checklistDataUrl, pokemonDataSourceUrl, projectCreator, siteUrl, unownDataSourceUrl } from "./site";
+import { checklistDataLicense, checklistDataUrl, pokemonDataSourceUrl, projectCreator, siteUrl, unownDataSourceUrl } from "./site";
 import type { ContentDates } from "./site";
 
 declare const __CONTENT_DATES__: ContentDates;
@@ -29,6 +29,7 @@ function getDataSource(dates: ContentDates, mode?: string) {
       ? "The Unown forms tracked by GOChecklists."
       : "Pokémon species and their release, shiny, Shadow and trade eligibility used to generate GOChecklists.",
     url: unown ? unownDataSourceUrl : pokemonDataSourceUrl,
+    license: checklistDataLicense,
     dateModified: unown ? dates.unownDataModified : dates.dataModified,
     creator: creatorReference,
     maintainer: creatorReference,
