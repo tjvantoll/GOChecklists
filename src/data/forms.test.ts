@@ -43,6 +43,7 @@ test("Only historically released forms are included in each checklist", () => {
   expect(ids(327, DexModes.DEX)).toHaveLength(9);
   expect(ids(666, DexModes.DEX)).toHaveLength(18);
   for (const mode of [DexModes.DEX, DexModes.SHINY, DexModes.LUCKY, DexModes.SHADOW]) {
+    expect(ids(150, mode)).toEqual([]);
     expect(ids(664, mode)).toEqual([]);
     expect(ids(665, mode)).toEqual([]);
     expect(ids(744, mode)).toEqual([]);

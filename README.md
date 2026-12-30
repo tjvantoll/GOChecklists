@@ -17,7 +17,7 @@ Pokémon with multiple collectible forms in a checklist have a forms button show
 
 The Share dialog offers an **Include forms** checkbox for including individual missing forms in text and image exports.
 
-The [form catalogue](src/data/forms.ts) is maintained using historical release information from [Bulbapedia](https://bulbapedia.bulbagarden.net/wiki/Form_differences_in_Pok%C3%A9mon_GO), [Serebii](https://www.serebii.net/pokemongo/shiny.shtml), and the [Silph Road collection update](https://www.reddit.com/r/TheSilphRoad/comments/1y829y4/uptodate_complete_pokedex_categories_as_of_season/). Gender differences, temporary battle-only forms, costumes, Mega and Primal evolutions, and Gigantamax appearances are outside the current form catalogue. Form artwork comes from [PokéAPI sprites](https://github.com/PokeAPI/sprites), with Pokémon GO-specific Spinda patterns and Armored Mewtwo artwork referenced from [Serebii](https://www.serebii.net/pokemongo/).
+The [form catalogue](src/data/forms.ts) is maintained using historical release information from [Bulbapedia](https://bulbapedia.bulbagarden.net/wiki/Form_differences_in_Pok%C3%A9mon_GO), [Serebii](https://www.serebii.net/pokemongo/shiny.shtml), and the [Silph Road collection update](https://www.reddit.com/r/TheSilphRoad/comments/1y829y4/uptodate_complete_pokedex_categories_as_of_season/). Gender differences, temporary battle-only forms, costumes, Mega and Primal evolutions, and Gigantamax appearances are outside the current form catalogue. Form artwork comes from [PokéAPI sprites](https://github.com/PokeAPI/sprites), with Pokémon GO-specific Spinda patterns referenced from [Serebii](https://www.serebii.net/pokemongo/).
 
 ## Public checklist data
 

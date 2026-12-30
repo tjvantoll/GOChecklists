@@ -282,7 +282,7 @@ test("Forms are filtered by checklist and their selection is independently saved
     fireEvent.click(within(dialog).getByRole("button", { name: "Close forms" }));
     expect(screen.queryByRole("button", { name: /^Mewtwo forms,/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Check Mewtwo" }));
-    expect(JSON.parse(localStorage.getItem("shinies")!)).toContain("150:normal");
+    expect(JSON.parse(localStorage.getItem("shinies")!)).toEqual([52, "52:alola", 150]);
     fireEvent.click(screen.getByRole("button", { name: "Uncheck Mewtwo" }));
     expect(screen.queryByRole("dialog", { name: "Uncheck Mewtwo?" })).toBeNull();
     expect(JSON.parse(localStorage.getItem("shinies")!)).toEqual([52, "52:alola"]);

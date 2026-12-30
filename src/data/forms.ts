@@ -99,11 +99,6 @@ export const pokemonForms: Record<number, readonly PokemonForm[]> = {
   144: regional(144, "kanto", "galar", { originalShadow: true }),
   145: regional(145, "kanto", "galar", { originalShadow: true }),
   146: regional(146, "kanto", "galar", { originalShadow: true }),
-  150: [
-    form("normal", "Normal", "150", { shadowAvailable: true }),
-    // Armored Mewtwo has its own base stats and moves, unlike ordinary event costumes.
-    form("armored", "Armored", "150-armored", { shinyAvailable: false }),
-  ],
   157: regional(157, "johto", "hisui", { originalShadow: true }),
   194: regional(194, "johto", "paldea", { originalShadow: true }),
   199: regional(199, "johto", "galar", { originalShadow: true }),

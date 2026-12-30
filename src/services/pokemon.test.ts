@@ -124,17 +124,20 @@ test("Checked sorting can include missing forms using the current checklist's el
   expect(pokemonService.sort([...mons], SortModes.ID, DexModes.DEX, true).map((mon) => (mon as Pokemon).id)).toEqual([1, 19, 37, 52, 77]);
 });
 
-test("Previously recorded gender forms preserve species ownership without requiring form tracking", () => {
+test.each([
+  [449, "Hippopotas", "female", 450, "Hippowdon"],
+  [150, "Mewtwo", "armored", 143, "Snorlax"],
+])("Previously recorded excluded forms for %s preserve species ownership without requiring form tracking", (id, name, formId, otherId, otherName) => {
   const species = [
-    { id: 449, name: "Hippopotas", shadow: true },
-    { id: 450, name: "Hippowdon", shadow: true },
+    { id, name, shadow: true },
+    { id: otherId, name: otherName, shadow: true },
   ];
   for (const mode of [DexModes.DEX, DexModes.SHINY, DexModes.LUCKY, DexModes.SHADOW]) {
-    const mons = pokemonService.filter(species, mode, ["449:female"]);
+    const mons = pokemonService.filter(species, mode, [`${id}:${formId}`]);
     expect(mons[0].owned).toBe(true);
     expect(mons[0].ownedFormIds).toBeUndefined();
-    expect(pokemonService.getForms(449, mode)).toEqual([]);
-    expect(pokemonService.sort(mons, SortModes.CHECKED, mode, true).map((mon) => (mon as Pokemon).id)).toEqual([450, 449]);
+    expect(pokemonService.getForms(id, mode)).toEqual([]);
+    expect(pokemonService.sort(mons, SortModes.CHECKED, mode, true).map((mon) => (mon as Pokemon).id)).toEqual([otherId, id]);
   }
 });
 
